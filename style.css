@@ -245,5 +245,6 @@ button.glimm { animation: glimm .3s ease-out; } .nav button.glimm { animation-na
 @media (prefers-reduced-motion: reduce) { #auftakt { transition: none; } }
 
 /* Spielstand sichern und laden */
-.standlk { align-self: center; width: 100%; text-align: center; font-size: 16px; } textarea { width: 100%; flex: none; padding: 10px 12px; border: 1px solid var(--ln); border-radius: 8px; background: var(--pa); color: var(--bo); font: 16px/1.3 ui-monospace, Menlo, monospace; resize: none; -webkit-user-select: text; user-select: text; word-break: break-all; }
+.standlk { align-self: center; width: 100%; text-align: center; font-size: 16px; } textarea, #nameein { width: 100%; flex: none; padding: 10px 12px; border: 1px solid var(--ln); border-radius: 8px; background: var(--pa); color: var(--bo); font: 16px/1.3 ui-monospace, Menlo, monospace; resize: none; -webkit-user-select: text; user-select: text; word-break: break-all; }
 .stz { flex: none; padding: 10px 12px; } .stz small, .stz strong { display: block; } .version { flex: none; text-align: center; font-size: 14px; padding: 6px 16px max(12px, env(safe-area-inset-bottom)); }
+#nameein { font: 700 22px/1.3 'Alegreya Sans', system-ui, sans-serif; min-height: 54px; } .wn { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .zw > .wn { flex: 0 1 auto; } .zw > .wn + span { flex: none; } .namlk { align-self: flex-start; }

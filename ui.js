@@ -132,12 +132,19 @@
   const bar = (id, k, v, m, n = 0) => `<div class="bar ${k}" id="${id}"><i style="width:${Math.max(0, v / m * 100)}%"></i>${k ? `<u id="schild"></u>` : ''}${panzer(n)}<b>${z(v)} von ${z(m)}</b></div>`;
   // Schlagbalken: füllt sich bis zum nächsten Schlag
   const schwung = (id, wer) => `<div class="sw ${id}" id="${id}" role="presentation"><i></i>${ic(id === 'sd' ? (w => (w ? E.art(w).i : 'hand'))(S.items[((out && out.gear) || S.gear).waffe]) : 'mini', 'currentColor', 17)}</div>`;
-  const spielerWahl = () => `<div class="wer"><small>Spielstand</small><div class="seg">${[0, 1].map(i => `<button type="button" class="${wer === i ? 'an' : ''}" data-a="spieler:${i}" aria-pressed="${wer === i}">Spieler ${i + 1}</button>`).join('')}</div></div><button type="button" class="lk standlk" data-a="stand">Spielstand sichern oder laden</button>`;
+  // Name des Spielers: steht im Spielstand (name), leer = bewusst ohne Namen, fehlt = noch nie gefragt
+  const NAMELANG = 12, rein = n => (typeof n === 'string' ? Array.from(n.replace(/[<>"&\u0000-\u001f]/g, '').replace(/\s+/g, ' ').trim()).slice(0, NAMELANG).join('').trim() : '');
+  const nam = i => { let n = ''; if (i === wer) n = S.name; else try { n = (imKopf[i] || JSON.parse(localStorage.getItem(KEYS[i])) || {}).name; } catch (e) { /* dann eben die Nummer */ } return rein(n) || `Spieler ${i + 1}`; }, ich = () => rein(S.name) || 'Du';
+  let danach = '';
+  function vName() {
+    return `<div class="kopf"><h1>Wie heißt du?</h1><p class="mu">Dein Name steht im Kampf über deinem Lebensbalken. Er bleibt auf diesem Gerät.</p></div><div class="mitte"><input id="nameein" type="text" maxlength="${NAMELANG}" value="${rein(S.name)}" placeholder="Dein Name" aria-label="Dein Name" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="done">${btn('namefertig', danach === 'kampf' ? 'Weiter zum Kampf' : 'Speichern', 'h')}<button type="button" class="lk standlk" data-a="nameohne">Ohne Namen spielen</button></div>`;
+  }
+  const spielerWahl = () => `<div class="wer"><small>Spielstand</small><div class="seg">${[0, 1].map(i => `<button type="button" class="${wer === i ? 'an' : ''}" data-a="spieler:${i}" aria-pressed="${wer === i}"><span class="wn">${nam(i)}</span></button>`).join('')}</div></div><button type="button" class="lk standlk" data-a="stand">Spielstand sichern oder laden</button>`;
   function vKampf() {
     const o = out; if (!o) return `<div class="kopf" style="background:#3a3a34;flex:1;justify-content:flex-end;padding-bottom:28px"><h1 class="titel"><img src="logo.svg" alt="Riftscale" width="2192" height="1560"></h1><h2>Die Startinsel</h2><p style="font-size:20px">${S.kampf ? (n => `Noch ${n} ${n === 1 ? 'Sieg' : 'Siege'}, dann gehört dir das erste Feld.`)(E.FELD_KAEMPFE - (S.fort.f1 || 0)) : 'Du hast ein Schwert. Mehr brauchst du nicht.'}</p>${S.kampf ? pips('f1') : ''}</div><div class="mitte" style="flex:none;padding-bottom:0">${spielerWahl()}</div><div class="fuss">${btn('kampf', 'Kampf starten', 'h breit')}</div>${unterzeile()}`;
     const e = o.e, T = E.TILE[o.id];
     return `<div class="arena" id="szene"><div class="zw"><strong>${lauf ? `Rift ${lauf.stufe}` : `${inselName()}, Stufe ${T.L}`}</strong><strong>${e.t ? E.TRAIT[e.t].n : ''}</strong></div><h1 id="gegner">${e.n}</h1>${bar('bb', '', e.hp, e.hp, E.platten(e))}${schwung('sg', 'Gegner')}
-${lauf ? riftZeile() : serie ? `<p class="sz">Autokampf <strong>${serie.nr} von ${serie.max}</strong>${serie.letzt ? `<span>${serie.letzt}</span>` : ''}</p>` : ''}${gegnerbild(e.n)}<div class="log" id="log"></div><div id="du"><div class="zw"><strong>Du</strong><span>${o.s.w || 'Ohne Waffe'}</span></div>${bar('db', 'du', o.hp0 || o.s.hp, o.s.hp)}${schwung('sd', 'Du')}</div></div>${kampfFuss()}`;
+${lauf ? riftZeile() : serie ? `<p class="sz">Autokampf <strong>${serie.nr} von ${serie.max}</strong>${serie.letzt ? `<span>${serie.letzt}</span>` : ''}</p>` : ''}${gegnerbild(e.n)}<div class="log" id="log"></div><div id="du"><div class="zw"><strong class="wn">${ich()}</strong><span>${o.s.w || 'Ohne Waffe'}</span></div>${bar('db', 'du', o.hp0 || o.s.hp, o.s.hp)}${schwung('sd', 'Du')}</div></div>${kampfFuss()}`;
   }
   // ---- Beute: verdeckte Karte, umdrehen, vergleichen ----
   const pips = id => (E.BOSS[id] || S.kampf === 0 ? '' : `<div class="pips">${Array.from({ length: E.FELD_KAEMPFE }, (_, i) => `<i class="${i < (S.fort[id] || 0) ? 'v' : ''}"></i>`).join('')}</div>`);
@@ -269,7 +276,7 @@ ${lauf ? riftZeile() : serie ? `<p class="sz">Autokampf <strong>${serie.nr} von 
       const v = Math.round((o.k.verl || 0) * 100), r = Math.max(1, Math.round(o.k.rest * 100));
       return `<div class="szene" style="height:min(24vh,200px)">${figur(o.id, .4)}<div class="oben"><span>Noch ${r} % Leben</span><span>${z(o.k.t, 1)} s</span></div></div><div class="mitte erschein"><h1 class="bad">${o.k.why === 'zeit' ? 'Zeit abgelaufen' : 'Du bist gefallen'}</h1><p style="font-size:20px">${o.k.f < 1 ? `Hier zählt nur <strong style="color:${EF[e.brauch]}">${E.ELEMENTE[e.brauch]}</strong>. Dein Schaden war ${o.s.el ? E.ELEMENTE[o.s.el] : 'physisch'} und dadurch ${Math.round(100 - E.FALSCH * 100)} % schwächer. Lege Teile mit ${E.ATTR[e.brauch].n} an${E.TILE.riss ? ', an der Quelle dieser Insel fallen nur solche' : ''}.` : o.k.why === 'zeit' ? 'Die Zeit ist um. Du brauchst mehr Schaden.' : e.t === 'dornen' && v >= 25 ? `Die Dornen haben dich <strong class="bad">${v} %</strong> deines Lebens gekostet. Wer seltener und härter zuschlägt, verletzt sich weniger.` : e.t === 'schild' && o.s.rate < 2 ? 'Jeder Treffer zerstört nur eine Platte seiner Rüstung. Mit einer schnellen Waffe ist sie früher weg.' : 'Mehr Leben und Verteidigung halten dich länger auf den Beinen.'}</p>${(t => (t ? `<div class="kasten" style="flex-direction:row;align-items:center">${ic(E.art(t).i, 'var(--gold)', 30)}<span>In deinem Lager liegt: ${E.name(t)}, Macht ${E.macht(t)}</span></div>` : ''))(tipp(e, o.s))}<p class="mu">Eine Niederlage kostet nichts.</p></div><div class="fuss">${btn('v:ausruestung', 'Umrüsten', 'h')}${btn('kampf', 'Nochmal')}</div>${nav()}`;
     }
-    return `<div class="szene" id="szene">${lauf ? waechter(lauf) : figur(o.id)}<div class="oben"><span>${lauf && lauf.raid ? `${lauf.ur ? 'Kopf' : 'Gestalt'} ${lauf.i + 1} von ${lauf.phasen}, ` : ''}${E.TRAIT[e.t].n}</span><span id="uhr">Noch ${Math.ceil(o.uhr || E.zeit(0, o.s))} Sekunden</span></div></div><div class="mitte" id="du"><h1>${e.n}</h1>${bar('bb', '', e.hp, e.hp, E.platten(e))}${schwung('sg', 'Gegner')}<div class="zw" style="margin-top:8px"><strong>Du</strong><span class="mu">${o.s.w || 'Ohne Waffe'}</span></div>${bar('db', 'du', o.hp0 || o.s.hp, o.s.hp)}${schwung('sd', 'Du')}<div class="log" id="log"></div></div>${kampfFuss()}`;
+    return `<div class="szene" id="szene">${lauf ? waechter(lauf) : figur(o.id)}<div class="oben"><span>${lauf && lauf.raid ? `${lauf.ur ? 'Kopf' : 'Gestalt'} ${lauf.i + 1} von ${lauf.phasen}, ` : ''}${E.TRAIT[e.t].n}</span><span id="uhr">Noch ${Math.ceil(o.uhr || E.zeit(0, o.s))} Sekunden</span></div></div><div class="mitte" id="du"><h1>${e.n}</h1>${bar('bb', '', e.hp, e.hp, E.platten(e))}${schwung('sg', 'Gegner')}<div class="zw" style="margin-top:8px"><strong class="wn">${ich()}</strong><span class="mu">${o.s.w || 'Ohne Waffe'}</span></div>${bar('db', 'du', o.hp0 || o.s.hp, o.s.hp)}${schwung('sd', 'Du')}<div class="log" id="log"></div></div>${kampfFuss()}`;
   }
   const zielBoss = () => { const b = bosse(); return b.includes(S.ziel) ? S.ziel : b[0]; };
   // Das Inventar: alle Teile aus dem Lager, auf Wunsch nur ein Platz, ein Element oder eine Seltenheit
@@ -423,13 +430,13 @@ if (R2) { const w = E.urOffen(S); h += `<g ${w ? 'data-a="v:ur" role="button"' :
   let stand = {};
   const kurzStand = T => { const n = T.siege.length, m = Object.keys(T.items).length; return `Level ${E.level(T)}, ${n} ${n === 1 ? 'Insel' : 'Inseln'} erobert, ${m} ${m === 1 ? 'Teil' : 'Teile'}`; };
   function vStand() {
-    const kopf = `<div class="kopf"><div class="zw"><h1>Spielstand</h1><button type="button" class="lk" data-a="standzu">Fertig</button></div><p class="mu">Spieler ${wer + 1}: ${kurzStand(S)}</p></div>`;
-    if (stand.neu) return `${kopf}<div class="mitte"><h2>Wirklich ersetzen?</h2><div class="zeile stz"><span><small class="mu">Jetzt bei Spieler ${wer + 1}</small><strong>${kurzStand(S)}</strong></span></div><div class="zeile stz"><span><small class="mu">Aus der Sicherung</small><strong>${kurzStand(stand.neu)}</strong></span></div><p>Der jetzige Stand von Spieler ${wer + 1} geht dabei verloren.</p></div><div class="fuss">${btn('standnein', 'Abbrechen')}${btn('standja', 'Ersetzen', 'h')}</div>${nachStand()}`;
-    return `${kopf}<div class="mitte rollt"><h2>Sichern</h2><p>Kopiere den Text und bewahre ihn auf, zum Beispiel in deinen Notizen.</p>${btn('standkopie', stand.text ? 'Text kopieren' : stand.fehlt ? 'Geht in diesem Browser nicht' : 'Einen Moment …', 'h', stand.text ? '' : 'disabled')}<p class="ok" id="standok" role="status">${stand.ok || ''}</p>${stand.hand ? `<textarea id="standaus" readonly rows="3" aria-label="Dein Spielstand als Text">${stand.text}</textarea>` : ''}<h2>Laden</h2><p>Füge hier einen gesicherten Text ein. Er ersetzt den Stand von Spieler ${wer + 1}.</p><textarea id="standein" rows="3" placeholder="Text einfügen" aria-label="Gesicherten Text einfügen" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>${btn('standlesen', 'Weiter')}<p class="bad" id="standweh" role="alert"></p></div>${nachStand()}`;
+    const kopf = `<div class="kopf"><div class="zw"><h1>Spielstand</h1><button type="button" class="lk" data-a="standzu">Fertig</button></div><p class="mu">${nam(wer)}: ${kurzStand(S)}</p><button type="button" class="lk namlk" data-a="name">Name ändern</button></div>`;
+    if (stand.neu) return `${kopf}<div class="mitte"><h2>Wirklich ersetzen?</h2><div class="zeile stz"><span><small class="mu">Jetzt bei ${nam(wer)}</small><strong>${kurzStand(S)}</strong></span></div><div class="zeile stz"><span><small class="mu">Aus der Sicherung</small><strong>${kurzStand(stand.neu)}</strong></span></div><p>Der jetzige Stand von ${nam(wer)} geht dabei verloren.</p></div><div class="fuss">${btn('standnein', 'Abbrechen')}${btn('standja', 'Ersetzen', 'h')}</div>${nachStand()}`;
+    return `${kopf}<div class="mitte rollt"><h2>Sichern</h2><p>Kopiere den Text und bewahre ihn auf, zum Beispiel in deinen Notizen.</p>${btn('standkopie', stand.text ? 'Text kopieren' : stand.fehlt ? 'Geht in diesem Browser nicht' : 'Einen Moment …', 'h', stand.text ? '' : 'disabled')}<p class="ok" id="standok" role="status">${stand.ok || ''}</p>${stand.hand ? `<textarea id="standaus" readonly rows="3" aria-label="Dein Spielstand als Text">${stand.text}</textarea>` : ''}<h2>Laden</h2><p>Füge hier einen gesicherten Text ein. Er ersetzt den Stand von ${nam(wer)}.</p><textarea id="standein" rows="3" placeholder="Text einfügen" aria-label="Gesicherten Text einfügen" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>${btn('standlesen', 'Weiter')}<p class="bad" id="standweh" role="alert"></p></div>${nachStand()}`;
   }
   const nachStand = () => (self.RIFT_VERSION ? `<p class="mu version">Version ${self.RIFT_VERSION}</p>` : '');
   function frisch() { out = null; slot = ''; probe = null; serie = null; lauf = null; teil = 0; rolle = 0; nullen = true; sicher = false; welt = 'start'; zurueck = ''; filt = { el: '', r: '', sort: 'macht' }; filtAuf = false; zuletzt = Date.now(); vorher = ''; }
-  const ANS = { stand: vStand, um: vUm, rift: vRift, riftende: vRiftende, raid: vRaid, ur: vUr, raidende: vRaidende, hart: vHart, serie: vSerie, kampf: vKampf, karte: vKarte, boss: vBoss, bosskampf: vBosskampf, beute: vBeute, vergleich: vVergleich, probe: vProbe, neu: vNeu, platz: vPlatz, werte: vWerte, meister: vMeister, ausruestung: vAusruestung, schmiede: vSchmiede, wahl: vWahl, wunsch: vWunsch, welt: vWelt, talente: vTalente };
+  const ANS = { name: vName, stand: vStand, um: vUm, rift: vRift, riftende: vRiftende, raid: vRaid, ur: vUr, raidende: vRaidende, hart: vHart, serie: vSerie, kampf: vKampf, karte: vKarte, boss: vBoss, bosskampf: vBosskampf, beute: vBeute, vergleich: vVergleich, probe: vProbe, neu: vNeu, platz: vPlatz, werte: vWerte, meister: vMeister, ausruestung: vAusruestung, schmiede: vSchmiede, wahl: vWahl, wunsch: vWunsch, welt: vWelt, talente: vTalente };
   function zeige(halte) { app.classList.remove('nacht'); if (V !== vorher) { vorher = V; seit = Date.now(); } const m = app.querySelector('.mitte'), y = halte && m ? m.scrollTop : 0; const l0 = document.getElementById('liste'); if (l0) rolle = l0.scrollTop; if (nullen) { rolle = 0; nullen = false; } app.innerHTML = ANS[V](); const l1 = document.getElementById('liste'); if (l1) l1.scrollTop = rolle; const n = app.querySelector('.mitte'); if (n) { for (const k of ['dicht', 'dichter', 'dichtest']) if (!n.classList.contains('rollt') && n.scrollHeight > n.clientHeight + 1) n.classList.add(k); n.scrollTop = y; } }
 
   // ---- Kampf abspielen ----
@@ -539,8 +546,8 @@ if (R2) { const w = E.urOffen(S); h += `<g ${w ? 'data-a="v:ur" role="button"' :
       if (+n === wer || spiel) return; speichern(); imKopf[wer] = S; wer = +n; try { localStorage.setItem(WER, String(wer)); } catch (e) { /* gilt dann nur bis zum Schließen */ }
       frisch(); laden(imKopf[wer]); zeige();
     },
-    stand() {
-      if (spiel) return; speichern(); const s = stand = { von: V }; V = 'stand'; zeige(); // der Text entsteht schon jetzt, weil das iPhone nur direkt beim Tippen kopieren lässt
+    stand(von) {
+      if (spiel) return; speichern(); const s = stand = { von: von || V }; V = 'stand'; zeige(); // der Text entsteht schon jetzt, weil das iPhone nur direkt beim Tippen kopieren lässt
       const da = () => { if (V === 'stand' && stand === s && !s.neu) { const b = app.querySelector('[data-a=standkopie]'); if (b) b.outerHTML = btn('standkopie', s.text ? 'Text kopieren' : 'Geht in diesem Browser nicht', 'h', s.text ? '' : 'disabled'); } };
       (async () => packe(S))().then(t => { s.text = t; }, () => { s.fehlt = true; }).then(da);
     },
@@ -556,7 +563,10 @@ if (R2) { const w = E.urOffen(S); h += `<g ${w ? 'data-a="v:ur" role="button"' :
     standnein() { stand.neu = null; stand.ok = ''; zeige(); },
     standja() { const T = stand.neu; if (!T) return; stand = {}; frisch(); laden(null, T); zeige(); },
     ton() { S.ton = tonAn() ? 0 : 1; TON.an(tonAn()); for (const b of app.querySelectorAll('.ton')) b.outerHTML = tonKnopf(); setTimeout(() => TON.spiel('beute', 1), 80); speichern(); },
-    kampf() { lauf = null; serie = null; starte(); }, serie() { lauf = null; if (E.BOSS[S.ziel] || !E.serie(S)) return; serie = { nr: 1, max: E.serie(S), siege: 0, teile: [], weg: 0, spl: 0, ess: 0 }; starte(); }, serieaus() { serie.aus = true; const b = app.querySelector('[data-a=serieaus]'); if (b) { b.textContent = 'Endet nach diesem Kampf'; b.disabled = true; } }, weiter, raus: () => weiter(true),
+    kampf() { if (S.name == null) { danach = 'kampf'; V = 'name'; zeige(); document.getElementById('nameein').focus(); return; } lauf = null; serie = null; starte(); },
+    name() { danach = 'stand'; V = 'name'; zeige(); document.getElementById('nameein').focus(); },
+    namefertig() { S.name = rein(document.getElementById('nameein').value); const d = danach; danach = ''; if (d === 'stand') return A.stand(stand.von); speichern(); if (d === 'kampf') { V = 'kampf'; return A.kampf(); } anfang(); zeige(); },
+    nameohne() { document.getElementById('nameein').value = ''; A.namefertig(); }, serie() { lauf = null; if (E.BOSS[S.ziel] || !E.serie(S)) return; serie = { nr: 1, max: E.serie(S), siege: 0, teile: [], weg: 0, spl: 0, ess: 0 }; starte(); }, serieaus() { serie.aus = true; const b = app.querySelector('[data-a=serieaus]'); if (b) { b.textContent = 'Endet nach diesem Kampf'; b.disabled = true; } }, weiter, raus: () => weiter(true),
     karte() { // erst umdrehen, dann vergleichen. Vor Legendärem und Artefakten wird es kurz dunkel und still.
       const o = out, r = o.it.r, ich = () => V === 'beute' && out === o; if (o.offen) { if (Date.now() - (o.auf || 0) < UMDREHEN) return; V = 'vergleich'; zeige(); return; } if (o.wartet) return; o.wartet = true;
       const auf = () => {
@@ -609,7 +619,7 @@ if (R2) { const w = E.urOffen(S); h += `<g ${w ? 'data-a="v:ur" role="button"' :
   }
   const glimm = a => { if (!BED.leuchten || !a) return; const t = [...app.querySelectorAll(KNOPF)].find(x => x.dataset.a === a); if (!t || t.disabled) return; t.classList.add('glimm'); setTimeout(() => t.classList.remove('glimm'), 320); };
   const RUHE = 380; // so lange nimmt ein neuer Bildschirm keinen Tipper an, damit ein Doppeltipp nichts anlegt oder zerlegt
-  app.addEventListener('keydown', ev => { if (ev.target.matches('div[data-a]') && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); tu(ev.target); } });
+  app.addEventListener('keydown', ev => { if (ev.target.id === 'nameein' && ev.key === 'Enter') { ev.preventDefault(); tu(app.querySelector('[data-a=namefertig]')); return; } if (ev.target.matches('div[data-a]') && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); tu(ev.target); } });
   app.addEventListener('click', ev => {
     if (ev.target.matches('.hap input')) return; // der Schalter für die Vibration, der Tipper selbst ist schon angekommen
     if (ev.detail && Date.now() - seit < RUHE) { satt = false; return; }
@@ -624,8 +634,10 @@ if (R2) { const w = E.urOffen(S); h += `<g ${w ? 'data-a="v:ur" role="button"' :
     if (!S) S = ersatz; try { if (S) E.lade(S); } catch (e) { S = null; }
     if (!S || S.v !== 1) S = E.neu();
     delete S.tempo; // früher gab es ein dauerhaftes Tempo
-    V = 'kampf'; TON.an(tonAn()); if (S.wahl) V = 'wahl'; else if (S.frei.karte) { V = 'karte'; naechstes(); }
+    if (S.name != null) S.name = rein(S.name);
+    TON.an(tonAn()); if (S.name == null && (S.kampf || S.frei.karte)) { danach = ''; V = 'name'; } else anfang(); // wer schon spielt, wird einmal gefragt, neue Spieler vor dem ersten Kampf
   }
+  function anfang() { V = 'kampf'; if (S.wahl) V = 'wahl'; else if (S.frei.karte) { V = 'karte'; naechstes(); } }
   function start(d) {
     try { wer = localStorage.getItem(WER) === '1' ? 1 : 0; } catch (e) { wer = 0; }
     laden(d && d.S && (d.wer || 0) === wer ? d.S : null);
