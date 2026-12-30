@@ -1,0 +1,2 @@
+/* Nur für die installierte App: Platz für Uhr und Kerbe, weil das Spiel den ganzen Bildschirm füllt */
+#app { padding-top: env(safe-area-inset-top); }
