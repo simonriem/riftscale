@@ -1,4 +1,6 @@
 window.ICONS = {
+ "herz": '<path d="M12 21C5 15 3 11.500 3 8.500a4.500 4.500 0 0 1 9-1.500 4.500 4.500 0 0 1 9 1.500C21 11.500 19 15 12 21z" fill="currentFill"/>', "krit": '<circle cx="12" cy="12" r="7" fill="currentFill"/><path d="M12 2v6M12 16v6M2 12h6M16 12h6"/>',
+ "tempo": '<path d="M4 6l6 6-6 6M12 6l6 6-6 6"/>', "trank": '<path d="M9 3h6M10 3v6L5 18a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/><path d="M7.500 14h9l2 5H5.500z" fill="currentFill"/>',
  "heilig": '<circle cx="12" cy="12" r="4.500" fill="currentFill"/><path d="M12 1.500v3.500M12 19v3.500M1.500 12H5M19 12h3.500M4.600 4.600l2.500 2.500M16.900 16.900l2.500 2.500M19.400 4.600l-2.500 2.500M7.100 16.900l-2.500 2.500"/>', "pflanze": '<path d="M20 3C9 3 4 8 5 17c9 1 15-4 15-14z" fill="currentFill"/><path d="M3 21C6 15 10 11 15 8"/>',
  "kern": '<path d="M12 2l7 6-2 9-5 5-5-5-2-9z"/><path d="M12 7l3 4-3 6-3-6z" fill="currentFill"/>', "wasser": "<path d=\"M12 2c4 6 7 9 7 13a7 7 0 0 1-14 0c0-4 3-7 7-13z\" fill=\"currentFill\"></path><path d=\"M9 15a3 3 0 0 0 3 3\"></path>",
  "gift": "<path d=\"M9 2h6M10 2v6L4.500 18a3 3 0 0 0 2.700 4h9.600a3 3 0 0 0 2.700-4L14 8V2\" fill=\"currentFill\"></path><path d=\"M7 15h10M10 18.500h.1M14 18h.1\"></path>",

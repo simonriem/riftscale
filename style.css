@@ -254,3 +254,26 @@ button.glimm { animation: glimm .3s ease-out; } .nav button.glimm { animation-na
 .hz { display: flex; gap: 14px; align-items: flex-start; font-size: 18px; } .hz svg { flex: none; margin-top: 3px; } .hz strong { display: block; font-size: 20px; }
 .hilfe { gap: 8px; } .hilfe > * { flex: none; } .hilfe h2 { margin-top: 10px; } .hk { min-height: 50px; font-size: 18px; } .hk strong { flex: 1; } .hk.an { border-color: var(--gold); } .ht { padding: 2px 10px 10px; } .hs { display: flex; gap: 10px; align-items: center; padding: 3px 10px; } .hs small { display: block; font-size: 15px; }
 .hk > .mu { flex: none; }
+
+/* Zeichen für die Effekte der Elemente im Kampf */
+.arena { position: relative; } .zst { display: flex; flex-wrap: wrap; gap: 5px; pointer-events: none; } .arena > .zst { height: 0; overflow: visible; margin-top: -2px; z-index: 1; } .zst.imbild { position: absolute; left: 16px; right: 16px; bottom: 8px; } .zw > .zst.ich { flex: 1 1 0; flex-wrap: nowrap; justify-content: flex-start; align-items: center; overflow: hidden; } .zw > .zst.ich + span { flex: none; }
+.zch { display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 6px; border: 1px solid; border-radius: 12px; background: #15121ae0; font-size: 15px; line-height: 1; white-space: nowrap; } .zch svg { flex: none; } .zch.puls { animation: zpuls .3s; } @keyframes zpuls { 40% { transform: scale(1.18); background: #40374b; } }
+@media (prefers-reduced-motion: reduce) { .zch.puls { animation: none; } }
+
+/* Behalten und Wechseln haben feste Farben, egal welches Teil besser ist */
+.b.beh { background: #2b3747; border-color: #6f87a3; color: #dbe7f4; } .b.beh small { color: #a9bccf; } .b.wech { background: #57431a; border-color: var(--gold); color: #ffe6b0; } .b.wech small { color: #dcc38c; } .b.wech:disabled, .b.beh:disabled { opacity: .45; }
+
+/* Lootfilter */
+.lfz { flex: none; } .lfz > span { flex: 1; } .lfz small { display: block; color: var(--mu); } .lf { gap: 8px; } .lf > * { flex: none; } .lf h2 { margin-top: 8px; } .lf h2:first-child { margin-top: 0; } .lf .seg button { min-height: 44px; padding: 0 2px; font-size: 15px; } .lf > p.mu:last-child { margin-top: 8px; font-size: 15px; }
+.lfe { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; } .lfe .b { min-height: 44px; display: flex; align-items: center; justify-content: center; gap: 5px; padding: 0 3px; font-size: 15px; background: none; color: var(--mu); opacity: .6; } .lfe .b.an { background: var(--pb); color: var(--bo); border-color: var(--gold); opacity: 1; }
+/* Talente als Baum */
+.baumm { gap: 0; padding-top: 8px; padding-bottom: 4px; } .baum { flex: 1 1 auto; max-height: 430px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; } .ast { display: flex; flex-direction: column; } .ast > strong { display: flex; align-items: center; gap: 4px; min-height: 24px; font-size: 16px; }
+.tp { position: relative; flex: 1 1 44px; min-height: 44px; display: flex; align-items: center; gap: 6px; padding: 0 2px 0 0; border: 0; border-radius: 8px; background: none; text-align: left; color: var(--mu); font-size: 14px; line-height: 1.1; } .tp > i { position: relative; z-index: 1; flex: none; width: 28px; height: 28px; margin-left: 2px; border: 2px solid var(--ln); border-radius: 50%; background: var(--bg); display: grid; place-items: center; font-style: normal; font-weight: 700; }
+.tp::before { content: ''; position: absolute; left: 15px; top: 0; bottom: 0; width: 2px; background: var(--ln); } .ast > strong + .tp::before { top: 50%; } .tp.da::before { background: var(--gold); } .tp.da { color: var(--bo); } .tp.da > i { background: var(--gold); border-color: var(--gold); color: #15121a; } .tp.dran > i { border-color: var(--gold); color: var(--gold); box-shadow: 0 0 8px #ffd27a88; } .tp.dran { color: var(--bo); } .tp.an { background: var(--pb); outline: 1px solid var(--gold); outline-offset: -1px; }
+.hybz { position: relative; flex: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; } .hybz::before { content: ''; position: absolute; left: 15px; top: 0; height: 2px; width: calc((200% + 12px) / 3 + 2px); background: var(--ln); } .hybz .tp { grid-column: 2; } .hybz .tp::before { bottom: 50%; }
+.talinfo { flex: none; padding: 8px 16px 0; border-top: 1px solid var(--ln); min-height: 104px; } .talinfo .lk { min-height: 32px; }
+
+/* Auswahl: das getragene Teil daneben */
+.zeile > .trg { flex: 0 0 62px; display: flex; flex-direction: column; align-items: center; gap: 2px; padding-left: 8px; border-left: 1px solid var(--ln); } .trg small { font-size: 13px; white-space: nowrap; } .trg b { display: flex; align-items: center; gap: 3px; min-height: 20px; font-size: 17px; } .trg.nix { color: var(--mu); } .trg.nix .ik { border-style: dashed; }
+@media (max-height: 700px) { .tp { min-height: 38px; flex-basis: 38px; font-size: 13px; } .tp > i { width: 26px; height: 26px; margin-left: 3px; } .baumm { padding-top: 4px; } .baum, .hybz { gap: 3px; } .talinfo { min-height: 92px; padding-top: 5px; } .lfz { min-height: 44px !important; padding-top: 0 !important; padding-bottom: 0 !important; } .kopf + .mitte > p[style] { font-size: 16px !important; line-height: 1.25; } }
+@media (max-width: 370px) { .tp { letter-spacing: -.2px; gap: 5px; } }
