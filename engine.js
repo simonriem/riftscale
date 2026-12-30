@@ -473,6 +473,7 @@
       for (const k in FRUEHER) if (S.inseln[k] && !S.siege.includes(k)) S.inseln[k].brauch = FRUEHER[k][0];
       if (S.siege.length > 6) S.frei.alle = 1; if (S.ess) for (const k of ELKEYS) S.ess[k] = S.ess[k] || 0; S.acht = 1; if (S.rift) portale(S, rnd);
     }
+    if (eilOffen(S)) S.frei.eile = 1; // wer schon so weit ist, kennt es
     if (!S.rez) nachholen(S);
     lande(S);
     if (raidOffen(S)) raidStand(S);
@@ -635,7 +636,8 @@
         if (!S.done.includes('burg') && id !== 'burg' && burgOffen(S) && !S.fort.burgOffen) { S.fort.burgOffen = 1; out.neu.push('burg'); }
       }
     }
-    if (s.el && S.frei.schmiede && !S.frei.eff) { S.frei.eff = 1; out.neu.push('eff'); }
+    if (s.el && S.frei.schmiede && !S.frei.eff) { S.frei.eff = 1; out.neu.push('element', 'eff'); }
+    if (eilOffen(S) && !S.frei.eile) { S.frei.eile = 1; out.neu.push('eile'); }
     if (S.rez.length && !S.frei.rez) { S.frei.rez = 1; if (!out.rezept) { out.rezept = S.rez[0]; out.neu.push('rezept'); } }
     if (umOffen(S) && !S.frei.um) { S.frei.um = 1; out.neu.push('um'); } if (raidOffen(S) && !S.frei.raid) { S.frei.raid = 1; raidStand(S, r); out.neu.push('raid'); } if (hartOffen(S) && !S.frei.hart) { S.frei.hart = 1; out.neu.push('hart'); } if (S.siege.length >= STERN.ab && !S.frei.stern) { S.frei.stern = 1; out.neu.push('stern'); }
     const W = wunsch(S); if (k.win && W) { W.n = Math.max(0, W.n - 1); if (!W.n && !S.wahl) erfuelle(S, r); }
@@ -729,9 +731,10 @@
   const kannHaerten = (S, it, i) => !!(it && hartOffen(S) && !it.hart && it.at[i] && !it.at[i][2] && S.kern >= HART.kerne && !(it.um && it.um.da));
   function haerten(S, id, i) { const it = S.items[id]; if (!kannHaerten(S, it, i)) return false; S.kern -= HART.kerne; it.at[i] = [it.at[i][0], hartWert(it.at[i][0]), 1]; it.hart = i + 1; return true; }
   // Autokämpfe: Jeder besiegte Endboss verlängert die Serie dauerhaft um so viele Kämpfe
+  const EILAB = 3, eilOffen = S => S.siege.length >= EILAB; // Halten für 2x erst ab so vielen Endbossen
   const SERIE = 5, serie = S => SERIE * S.siege.length;
   function wechselSet(S, i) { S.sets[S.set] = { ...S.gear }; S.set = i; S.gear = { ...S.sets[i] }; }
 
-  const E = { inselBase, raidEmpfohlen, ESSENZ, essenzWert, RAID, raidOffen, raidL, raidMacht, raidPreis, raidStand, raidBoss, raidSets, raidBereit, raidKampf, raid, setGear, mitStufe, nimmArtefakt, HART, hartOffen, hartWert, kannHaerten, haerten, empfohlen, riftEmpfohlen, essenz, brauchVon, bildVon, rund, stacheln, SCHILDMAX, XP, level, xpTeil, talentpunkte, REZEPT, rezeptMacht, riftKerne, kannHerstellen, herstellen, EFF, EFFTEXT, effekte, SCHUTZ, GRENZEN, schutzwert, POOL, STERN, stern, meistern, attrWert, UM, umKosten, umOffen, umschmieden, umNehmen, RIFT, RB, ARTE, ROTKEYS, riftOffen, riftL, riftStand, riftBlick, riftBoss, riftKampf, riftChance, riftBeute, rift, SERIE, serie, platten, WUNSCH, WUNSCHPLATZ, wunsch, wunschfeld, wuensche, LEG, LEGKEYS, legende, ELEMENTE, ELKEYS, element, SLOTS, SLOT_NAME, ARTEN, ATTR, RAR, SPLITTER, KOSTEN, TRAIT, get BOSS() { return BOSS; }, get MAP() { return MAP; }, get TILE() { return TILE; }, get HIER() { return HIER; }, get DRACHE() { return DRACHE; }, DRACHEN, ATEM, elVon, istDrache, drachenOffen, schuppen, UR, urOffen, urKoepfe, urSets, urKampf, ur, INSEL, PROZENT, stufe, proPunkt, HYBRID, vergeben, fuer, FALSCH, BEUTE, GRENZE, grenze, zweihand, TALENT, KOENIG, MAGIE, punkte, zeit, passt, burgFelder, reise, lande, nimmWaffe, koenigswaffe, mit, beidhaendig, get FELD_KAEMPFE() { return feldKaempfe(); }, LAGER, LIMIT, near, dist, macht, art, name, g, makeItem, itemStats, stats, enemy, schaetze, note, fight, neu, lade, add, lager, getragen, zielplatz, wert, anlegen, vergleich, besser, unnuetz, zerlege, kosten, verstaerke, erobert, minis, burgOffen, waehlbar, sicht, kaempfe, wechselSet, slotOf };
+  const E = { EILAB, eilOffen, inselBase, raidEmpfohlen, ESSENZ, essenzWert, RAID, raidOffen, raidL, raidMacht, raidPreis, raidStand, raidBoss, raidSets, raidBereit, raidKampf, raid, setGear, mitStufe, nimmArtefakt, HART, hartOffen, hartWert, kannHaerten, haerten, empfohlen, riftEmpfohlen, essenz, brauchVon, bildVon, rund, stacheln, SCHILDMAX, XP, level, xpTeil, talentpunkte, REZEPT, rezeptMacht, riftKerne, kannHerstellen, herstellen, EFF, EFFTEXT, effekte, SCHUTZ, GRENZEN, schutzwert, POOL, STERN, stern, meistern, attrWert, UM, umKosten, umOffen, umschmieden, umNehmen, RIFT, RB, ARTE, ROTKEYS, riftOffen, riftL, riftStand, riftBlick, riftBoss, riftKampf, riftChance, riftBeute, rift, SERIE, serie, platten, WUNSCH, WUNSCHPLATZ, wunsch, wunschfeld, wuensche, LEG, LEGKEYS, legende, ELEMENTE, ELKEYS, element, SLOTS, SLOT_NAME, ARTEN, ATTR, RAR, SPLITTER, KOSTEN, TRAIT, get BOSS() { return BOSS; }, get MAP() { return MAP; }, get TILE() { return TILE; }, get HIER() { return HIER; }, get DRACHE() { return DRACHE; }, DRACHEN, ATEM, elVon, istDrache, drachenOffen, schuppen, UR, urOffen, urKoepfe, urSets, urKampf, ur, INSEL, PROZENT, stufe, proPunkt, HYBRID, vergeben, fuer, FALSCH, BEUTE, GRENZE, grenze, zweihand, TALENT, KOENIG, MAGIE, punkte, zeit, passt, burgFelder, reise, lande, nimmWaffe, koenigswaffe, mit, beidhaendig, get FELD_KAEMPFE() { return feldKaempfe(); }, LAGER, LIMIT, near, dist, macht, art, name, g, makeItem, itemStats, stats, enemy, schaetze, note, fight, neu, lade, add, lager, getragen, zielplatz, wert, anlegen, vergleich, besser, unnuetz, zerlege, kosten, verstaerke, erobert, minis, burgOffen, waehlbar, sicht, kaempfe, wechselSet, slotOf };
   if (typeof module !== 'undefined') module.exports = E; else root.E = E;
 })(this);

@@ -240,11 +240,17 @@ button.glimm { animation: glimm .3s ease-out; } .nav button.glimm { animation-na
 .koepfe { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; } .kopfz { display: flex; align-items: center; gap: 8px; padding: 6px 8px; min-height: 52px; border: 2px solid; border-radius: 8px; background: var(--pa); } .kopfz strong { font-size: 18px; line-height: 1.1; } .kopfz small { display: block; color: var(--mu); font-size: 14px; white-space: nowrap; }
 
 /* Startbildschirm und Auftakt mit dem Logo */
-.titel { margin: auto 0; align-self: center; line-height: 0; } .titel img { width: min(74vw, 300px); height: auto; }
-#auftakt { position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; background: #15121a; transition: opacity .24s; } #auftakt img { width: min(78vw, 340px); height: auto; } #auftakt.weg { opacity: 0; }
+.titel { margin: auto 0; align-self: center; line-height: 0; } .titel img { width: min(84vw, 340px); height: auto; }
+#auftakt { position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; background: #15121a; transition: opacity .24s; } #auftakt img { width: min(84vw, 360px); height: auto; } #auftakt.weg { opacity: 0; }
 @media (prefers-reduced-motion: reduce) { #auftakt { transition: none; } }
 
 /* Spielstand sichern und laden */
 .standlk { align-self: center; width: 100%; text-align: center; font-size: 16px; } textarea, #nameein { width: 100%; flex: none; padding: 10px 12px; border: 1px solid var(--ln); border-radius: 8px; background: var(--pa); color: var(--bo); font: 16px/1.3 ui-monospace, Menlo, monospace; resize: none; -webkit-user-select: text; user-select: text; word-break: break-all; }
 .stz { flex: none; padding: 10px 12px; } .stz small, .stz strong { display: block; } .version { flex: none; text-align: center; font-size: 14px; padding: 6px 16px max(12px, env(safe-area-inset-bottom)); }
 #nameein { font: 700 22px/1.3 'Alegreya Sans', system-ui, sans-serif; min-height: 54px; } .wn { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .zw > .wn { flex: 0 1 auto; } .zw > .wn + span { flex: none; } .namlk { align-self: flex-start; }
+
+/* Einführung und Hilfe */
+.b.eile.aus { visibility: hidden; } .b.mini.frage { min-width: 44px; min-height: 44px; justify-content: center; font-size: 20px; padding: 0; } .karte-kopf .rechts { flex: none; gap: 8px; } .karte-kopf .zw { align-items: center; } .karte-kopf .b.mini { min-height: 44px; }
+.hz { display: flex; gap: 14px; align-items: flex-start; font-size: 18px; } .hz svg { flex: none; margin-top: 3px; } .hz strong { display: block; font-size: 20px; }
+.hilfe { gap: 8px; } .hilfe > * { flex: none; } .hilfe h2 { margin-top: 10px; } .hk { min-height: 50px; font-size: 18px; } .hk strong { flex: 1; } .hk.an { border-color: var(--gold); } .ht { padding: 2px 10px 10px; } .hs { display: flex; gap: 10px; align-items: center; padding: 3px 10px; } .hs small { display: block; font-size: 15px; }
+.hk > .mu { flex: none; }
