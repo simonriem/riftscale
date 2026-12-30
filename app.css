@@ -1,2 +1,7 @@
-/* Nur für die installierte App: Platz für Uhr und Kerbe, weil das Spiel den ganzen Bildschirm füllt */
-#app { padding-top: env(safe-area-inset-top); }
+/* Nur für die installierte App: Das Spiel füllt den ganzen Bildschirm. */
+html, body { background: var(--bg); }
+#app { padding-top: calc(env(safe-area-inset-top) + min(env(safe-area-inset-top), 8px)); } /* 8 px Luft, weil iOS unter der Uhr einen weichen Verlauf zeichnet */
+#oben { position: fixed; top: 0; left: 0; width: 100%; height: env(safe-area-inset-top); background: var(--bg); z-index: 60; } /* deckende Fläche hinter der Uhr, damit iOS dort nichts verwischt */
+/* iOS startet die App mit einem Fenster, dem unten die Höhe der Statusleiste fehlt (WebKit 301108). Ist die Seite selbst so hoch wie der Bildschirm, wächst das Fenster nach. */
+@media (display-mode: standalone) { html { height: min(100vh, calc(100dvh + env(safe-area-inset-top))); } }
+html.app { height: min(100vh, calc(100dvh + env(safe-area-inset-top))); }

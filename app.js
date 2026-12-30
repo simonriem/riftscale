@@ -1,5 +1,6 @@
 // Macht aus der Seite eine App: offline spielbar, neue Versionen kommen von selbst.
 (() => {
+  if (navigator.standalone) document.documentElement.classList.add('app'); // iOS meldet display-mode nicht immer richtig
   navigator.storage?.persist?.().catch(() => {}); // bittet den Browser, den Spielstand nicht aufzuräumen
   if (!('serviceWorker' in navigator)) return;
   const lief = !!navigator.serviceWorker.controller; // beim allerersten Besuch gibt es nichts zu ersetzen
