@@ -1,7 +1,7 @@
 // Hält das ganze Spiel auf dem Gerät. Version und Dateiliste setzt das Bauskript ein.
-const VERSION = '657516', NAME = 'riftscale-', DATEIEN = {
-  "app.css": "sha256-AXqV2oDuD2VGHSwnDN6zMuf1EObGokcfeGSJgkSDGNY=",
-  "app.js": "sha256-LzKLKTj89pmf8iqUZgkNCyE4i145uB4tfZw1VQPt1GU=",
+const VERSION = '36a751', NAME = 'riftscale-', DATEIEN = {
+  "app.css": "sha256-b7wv5uAsv5sobeCyCmQm3nfoWksI1sW91CESFg/M1SU=",
+  "app.js": "sha256-Fm1SFAngWitVOPWjOMNcwBbbuYmvlXs1Qce6CmGOKw0=",
   "apple-touch-icon.png": "sha256-jfQuxU0xIW1F4ikS/zTCDP3Uwks3PxFwUXYCPkX4X98=",
   "engine.js": "sha256-h7ZBmLyU0zfKBLXQ2zmEDnxHuakSmhF/7aNxH+YhEWY=",
   "favicon-32.png": "sha256-yQZoH3muscKOV8pTayvWFbaQlMujE5a4OrhKpu0ik2U=",
@@ -11,7 +11,7 @@ const VERSION = '657516', NAME = 'riftscale-', DATEIEN = {
   "icon-512.png": "sha256-iMp/0X2tWxOOKtLTDhgz8YKTxnz1pf3rWlAaNkObbXg=",
   "icon-maskable-512.png": "sha256-anvrFQVzT49Z4vw2ivn9ez0wZ9v+/UMC2GONwbShWhI=",
   "icons.js": "sha256-g+/O2I0QhN+9aHL2An+vmuoZIF98/gc04X1BPTTaBm8=",
-  "index.html": "sha256-HRkFz4c87kR0HWOH0i7PqT17RdqmEfEDAPx3LFel40g=",
+  "index.html": "sha256-qGIcvziLIGRIf1aADUIxsMjZtAFewx76GAVyCaxh2bc=",
   "logo.svg": "sha256-GslgSiBVq/ZhxzkR5pI0FHL/er6mct2P85bTZkurLNQ=",
   "manifest.webmanifest": "sha256-Btb6d5jzQTDwW8bdMn6xaUf6QyJn9aWHUDiomLB0wxg=",
   "schrift/alegreya-sans-400.woff2": "sha256-Yk6n6FpT9ryxX4YheThlRtMYLsjt3jLFEmYtMeG/3hg=",
@@ -23,7 +23,7 @@ const VERSION = '657516', NAME = 'riftscale-', DATEIEN = {
   "style.css": "sha256-J74I92B4iQ+bJU50CspHGTzRdBA/K1KFNwWYfvxKODQ=",
   "ton.js": "sha256-j140dF4Srb7CrHCJHjGORbPsXhfYI3BiBCoXCmgSPBc=",
   "ui.js": "sha256-VIDZLKLDf718m+79sR8A1g4twBGFgp53PnwMdLE4lU4=",
-  "version.js": "sha256-tLE8j316XA7OUocJNRnGQ8+Yvc9hoYor9VjWW+S9kFA="
+  "version.js": "sha256-aKEh0Psl/gYYOr8WlLZy1t51h6btzCgXNnTBNAiyW4Q="
 };
 // Jede Datei wird mit ihrer Prüfsumme geladen: Entweder kommt eine neue Version vollständig an oder gar nicht.
 self.addEventListener('install', e => e.waitUntil((async () => {

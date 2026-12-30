@@ -1,7 +1,12 @@
-/* Nur für die installierte App: Das Spiel füllt den ganzen Bildschirm. */
+/* Nur für die installierte App: Das Spiel füllt den ganzen Bildschirm. --rand = deckender Streifen oben. */
 html, body { background: var(--bg); }
-#app { padding-top: calc(env(safe-area-inset-top) + min(env(safe-area-inset-top), 8px)); } /* 8 px Luft, weil iOS unter der Uhr einen weichen Verlauf zeichnet */
-#oben { position: fixed; top: 0; left: 0; width: 100%; height: env(safe-area-inset-top); background: var(--bg); z-index: 60; } /* deckende Fläche hinter der Uhr, damit iOS dort nichts verwischt */
-/* iOS startet die App mit einem Fenster, dem unten die Höhe der Statusleiste fehlt (WebKit 301108). Ist die Seite selbst so hoch wie der Bildschirm, wächst das Fenster nach. */
-@media (display-mode: standalone) { html { height: min(100vh, calc(100dvh + env(safe-area-inset-top))); } }
-html.app { height: min(100vh, calc(100dvh + env(safe-area-inset-top))); }
+:root { --rand: env(safe-area-inset-top); }
+/* iOS legt sonst einen verschwommenen Verlauf unter die Uhr. Er verschwindet nur, wenn oben ein festes, deckendes Element
+   über die ganze Breite liegt, höher als 10 Pixel (github.com/rexdotsh/ios-pwa-top-blur), und ohne "black-translucent". */
+#oben { position: fixed; top: 0; left: 0; width: 100%; height: var(--rand); background: #15121a; z-index: 60; }
+/* früher angelegte Symbole behalten die durchscheinende Statusleiste, dort bleiben 8 px Luft */
+#app { padding-top: calc(var(--rand) + min(env(safe-area-inset-top), 8px)); }
+/* Bei diesen früheren Symbolen fehlt dem Fenster unten die Höhe der Statusleiste (WebKit 301108). Ist die Seite selbst so hoch
+   wie der Bildschirm, wächst es nach. Bei neuen Symbolen ist der Abstand oben 0, dann ist das genau die Fensterhöhe. */
+@media (display-mode: standalone) { :root { --rand: max(env(safe-area-inset-top), 12px); height: min(100vh, calc(100dvh + env(safe-area-inset-top))); } }
+:root.app { --rand: max(env(safe-area-inset-top), 12px); height: min(100vh, calc(100dvh + env(safe-area-inset-top))); }
