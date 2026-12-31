@@ -307,3 +307,8 @@ button.wert { width: 100%; min-height: 46px; border: 0; border-bottom: 1px solid
 .kmeld { position: fixed; left: 50%; bottom: calc(100px + env(safe-area-inset-bottom)); width: max-content; transform: translateX(-50%); z-index: 40; display: flex; align-items: center; gap: 8px; max-width: 90vw; padding: 9px 16px; border-radius: 8px; background: var(--bo); color: var(--bg); font-weight: 700; pointer-events: none; animation: kmeld 1.6s both; } .kmeld .mge { color: #7a4c00; } .kmeld .mge svg { stroke: #7a4c00; }
 @keyframes kmeld { 0% { opacity: 0; } 8%, 80% { opacity: 1; } 100% { opacity: 0; } }
 @media (max-width: 370px) { .eng > .seg button { font-size: 14px; padding: 0 3px; } .amboss .zeile strong { font-size: 14px; } .amboss .zeile { gap: 5px; padding-right: 6px; } .amboss .mge svg { width: 15px; height: 15px; } }
+.leerset { font-size: 14px; font-weight: 500; opacity: .8; }
+/* Vorräte in der Schmiede */
+.schmk { gap: 2px; padding-bottom: 4px; } .schmk .vorrat { gap: 2px; } .schmk button { border: 0; background: none; color: inherit; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: 5px; padding: 0 4px; } .schmk .vorrat button { flex: 1 1 0; min-width: 0; flex-direction: column; gap: 1px; padding: 0; } .schmk b { line-height: 1.1; } .schmk .null { opacity: .4; }
+.vk2 { display: inline-flex; gap: 8px; } .vk2 b { font-size: 20px; } .vk2 button:first-child b { color: var(--gold); } .vk2 button:last-child:not(:first-child) b { color: #c9a6ff; } .kmeld small { display: block; font-weight: 500; line-height: 1.1; } .kmeld > svg { background: #2a2130; border-radius: 50%; padding: 2px; box-sizing: content-box; flex: none; }
+.dichtest .amboss { gap: 5px 8px; }

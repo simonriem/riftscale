@@ -647,14 +647,14 @@
         if (HIER) { /* Freischaltungen gibt es auf Elementinseln nur vom Endboss */ } else if (id === 'f1') { S.frei.karte = 1; out.neu.push('karte'); }
         else if (id === 'm1') { S.frei.schmiede = 1; out.neu.push('schmiede'); }
         else if (id === 'm2') { S.frei.filter = 1; S.lf.r = Math.max(0, S.lf.r); out.neu.push('filter'); }
-        else if (id === 'm3') { S.frei.set2 = 1; S.sets[1] = { ...S.gear }; out.neu.push('set2'); }
+        else if (id === 'm3') { S.frei.set2 = 1; S.sets[1] = {}; out.neu.push('set2'); }
         if (T.typ === 'turm') out.neu.push('turm');
         if (T.typ === 'schrein') S.wahl = { art: 'schrein', k: segenZiehen(S, r) };
         if (T.typ === 'wunsch') S.wahl = { art: 'wunsch' };
         if (T.typ === 'schatz') S.wahl = { art: 'schatz', items: [0, 1, 2].map(() => meistern(S, makeItem(r, T.L + 1, { r: HIER && r() < 0.1 ? 3 : r() < 0.4 ? 2 : 1, m: 1, ...(HIER ? { el: elemente('') } : {}) }), r)) };
         if (id === 'burg') {
           S.siege.push(S.insel); if (S.siege.length === 1) out.neu.push('serie'); if (S.siege.length === RIFT.ab) out.neu.push('rift');
-          if (!HIER) S.wahl = { art: 'waffe' }; else if (S.sets.length < ELKEYS.length) { S.sets.push({ ...S.gear }); out.neu.push('set'); }
+          if (!HIER) S.wahl = { art: 'waffe' }; else if (S.sets.length < ELKEYS.length) { S.sets.push({}); out.neu.push('set'); }
           if (DRACHE) { out.neu.unshift('schuppe'); if (urOffen(S)) out.neu.push('ur'); } else if (drachenOffen(S) && !S.frei.drachen) { S.frei.drachen = 1; out.neu.push('drachen'); }
         }
         if (!S.done.includes('burg') && id !== 'burg' && burgOffen(S) && !S.fort.burgOffen) { S.fort.burgOffen = 1; out.neu.push('burg'); }
@@ -671,7 +671,7 @@
   // ---- Rifts: zwei Portale, Stufe selbst gewählt, 10 Kämpfe und ein Boss auf Zeit. Dein Leben nimmst du mit. ----
   const RIFT = { ab: 2, kaempfe: 10, zeit: 60, teile: 3 };
   // Empfohlene Macht im Schnitt über das Set. Gemessen am 29.12.2026 mit den jeweils stärksten Teilen nach Macht und dem passenden Element: damit gewinnt der Testspieler etwa 8 von 10 Mal.
-  const EMPF = { mini: -3, burg: 0, start: -2, rift: 9, raid: -8 }, empfohlen = id => Math.max(1, BOSS[id].L + (id !== 'burg' ? EMPF.mini : HIER ? EMPF.burg : EMPF.start)), riftEmpfohlen = n => riftL(n) + EMPF.rift, raidEmpfohlen = n => raidL(n) + EMPF.raid;
+  const EMPF = { startmini: -3, start: -8, mini: -10, burg: -8, drache: -3, rift: 9, raid: -8 }, empfohlen = id => Math.max(1, BOSS[id].L + (id !== 'burg' ? (HIER ? EMPF.mini : EMPF.startmini) : !HIER ? EMPF.start : DRACHE ? EMPF.drache : EMPF.burg)), riftEmpfohlen = n => riftL(n) + EMPF.rift, raidEmpfohlen = n => raidL(n) + EMPF.raid;
   const riftOffen = S => S.siege.length >= RIFT.ab, riftL = n => 14 + 2 * n, riftM = n => 12 + 2 * n;
   function riftStand(S, r = rnd) { if (!S.rift) { S.rift = { max: 1, stufe: 1, wahl: 0, ohne: 0, siege: 0, rot: 0 }; portale(S, r); } return S.rift; }
   function portale(S, r) { // eines der beiden Portale verlangt möglichst ein Element, von dem du schon einige Teile hast
