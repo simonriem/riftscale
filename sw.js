@@ -1,5 +1,5 @@
 // Hält das ganze Spiel auf dem Gerät. Version und Dateiliste setzt das Bauskript ein.
-const VERSION = '5c8909', NAME = 'riftscale-', DATEIEN = {
+const VERSION = 'd95672', NAME = 'riftscale-', DATEIEN = {
   "app.css": "sha256-b7wv5uAsv5sobeCyCmQm3nfoWksI1sW91CESFg/M1SU=",
   "app.js": "sha256-Fm1SFAngWitVOPWjOMNcwBbbuYmvlXs1Qce6CmGOKw0=",
   "apple-touch-icon.png": "sha256-tOvjpUrm6Qtz4Pkq9H8f0IOO9xTJlifkpIjMdOlDxCI=",
@@ -10,7 +10,7 @@ const VERSION = '5c8909', NAME = 'riftscale-', DATEIEN = {
   "icon-192.png": "sha256-zdOqnDxBOTizJpJgVdWDQ6WbX8u4ha7TxgW9WIy154k=",
   "icon-512.png": "sha256-NUzXJdThOxjywebMD3O0IOd6GKlDM++Ia6YL6eL7Ue0=",
   "icon-maskable-512.png": "sha256-MWC89F45e3m7oWSpAAGh5wKlvZG3o68+fJVMUNDi96Q=",
-  "icons.js": "sha256-x5vNG87VFAv2n55J9FXKZWeHXkSFU0LDGynEz+TtyIM=",
+  "icons.js": "sha256-p9XUfZQ6HQG7CBNGxi3oWAb/jNDvnR5yCDASG0aK1Xg=",
   "index.html": "sha256-BUmojbYwgolqT8VwxkOrMj16HNWQMVY3qpZNJNIOgOs=",
   "logo.svg": "sha256-yuenoqmHBK1MQiBIcWQ0ePNLAc5krDyZcvdWCmuY8Uo=",
   "manifest.webmanifest": "sha256-Btb6d5jzQTDwW8bdMn6xaUf6QyJn9aWHUDiomLB0wxg=",
@@ -20,10 +20,10 @@ const VERSION = '5c8909', NAME = 'riftscale-', DATEIEN = {
   "schrift/alegreya-sans-800.woff2": "sha256-Dt3g9VMH2F6Ez81IAPStYwuBH0nd5XmgLEQkQLb+How=",
   "schrift/grenze-gotisch-600.woff2": "sha256-kJmquiJWv+ctNYbcCzV6/39DbDlWRiI0D/mOjoioTQo=",
   "schrift/schrift.css": "sha256-dzRjm3LtipyABNF11oB6QFRAhkzClDIWgH1n0MBQp60=",
-  "style.css": "sha256-rjtud/8Jdb50eNMK4r7rrfoascVoHm8107MKYxJwAvU=",
+  "style.css": "sha256-1bymcLW+bIAhfGHhYkPEo/W7FnmdDI14r3Eo3QpaTcY=",
   "ton.js": "sha256-j140dF4Srb7CrHCJHjGORbPsXhfYI3BiBCoXCmgSPBc=",
-  "ui.js": "sha256-GSSemPMrd52X83NNGsMk2MfEOwjUFSF6vwq3gmHywRU=",
-  "version.js": "sha256-GQ0qh2cnqnf3fnBe9MyF0pH0+gj1Hl8BmPhvYH8vEzo="
+  "ui.js": "sha256-izPR14hcSVUX47PbKeZCy6AXq9352gUq0HKj1gtFU1s=",
+  "version.js": "sha256-CaF89dXfFwnv6rqQykBWLIYavd5QlqfyTRMwhAdPtFM="
 };
 // Jede Datei wird mit ihrer Prüfsumme geladen: Entweder kommt eine neue Version vollständig an oder gar nicht.
 self.addEventListener('install', e => e.waitUntil((async () => {
