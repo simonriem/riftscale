@@ -318,3 +318,7 @@ button.wert { width: 100%; min-height: 46px; border: 0; border-bottom: 1px solid
 .wutband { position: absolute; left: 0; right: 0; top: 40px; z-index: 4; padding: 5px 10px 7px; background: #8e1d18f2; text-align: center; font-family: "Grenze Gotisch", serif; font-size: 34px; line-height: 1; color: #fff; pointer-events: none; animation: kmeld 2.2s both; } .wutband small { display: block; font-family: "Alegreya Sans", sans-serif; font-size: 17px; font-weight: 700; } #szene.wuetend { box-shadow: inset 0 0 60px #d4362c, inset 0 0 0 3px #d4362c; }
 .bh { display: flex; gap: 10px; margin-top: 12px; } .bh > svg { flex: none; } .bh > span > span, .bh strong { display: block; line-height: 1.25; } .bh > span > span { font-size: 16px; margin-top: 2px; }
 @media (max-height: 640px) { .szene:has(+ .mitte .bfs) { max-height: 204px; } }
+
+/* Hybrid: beide Elemente am Set, Trainingspuppe mit klarer Einheit */
+.els { display: inline-flex; align-items: center; font-style: normal; } .els svg { flex: none; } .sets:has(button:nth-child(4)) .els.zwei { flex-direction: column; } .sets:has(button:nth-child(4)) .els.zwei svg { width: 13px; height: 13px; } .sets:has(button:nth-child(7)) .els.zwei { flex-direction: row; } .sets:has(button:nth-child(7)) .els.zwei svg { width: 15px; height: 15px; }
+.pf em { font-style: normal; font-size: 14px; color: var(--mu); } .pf span { flex-wrap: wrap; justify-content: center; } .pf span i { display: inline-flex; align-items: center; gap: 4px; font-style: normal; }
