@@ -198,22 +198,25 @@ ${lauf ? riftZeile() : serie ? `<p class="sz">Autokampf <strong>${serie.nr} von 
   function alsProbe(it, f) { S.items[-1] = it; try { return f(); } finally { delete S.items[-1]; } }
   function vProbe() {
     if (!S.wahl) { V = 'karte'; return vKarte(); }
-    const it = angebot(probe.n), p = probe.platz;
-    return alsProbe(it, () => { const alt = S.items[S.gear[p]], geht = !!E.mit(S, it, p); return `<div class="mitte eng"><div class="zw">${E.slotOf(it).length > 1 ? ringe(p, 'probeplatz') : `<h2>${E.SLOT_NAME[p]}</h2>`}<span class="rechts">${testKnopf(E.slotOf(it).length > 1)}<button type="button" class="lk nb" data-a="v:wahl">Zurück</button></span></div>${duell(alt, it, p)}</div>
-<div class="fuss">${btn('nehmen:lager', 'Nehmen<small>ins Lager</small>', 'beh')}${btn('nehmen:an', 'Nehmen<small>und anlegen</small>', 'wech', geht ? '' : 'disabled')}</div>${unterzeile()}`; });
+    const it = angebot(probe.n);
+    return alsProbe(it, () => { const x = auswahl({ it, p: probe.platz, ringe: 'probeplatz', oben: '<button type="button" class="lk nb" data-a="v:wahl">Zurück</button>', alt: 'nehmen:alt', neu: 'nehmen:neu', altz: 'nehmen:altz', neuz: 'nehmen:neuz' }); return x.mitte + unterzeile(x.knoepfe, 'haelften'); });
   }
-  // Fund vergleichen: Die Karten selbst sind die Knöpfe. Antippen heißt tragen, das andere Teil kommt ins Lager.
-  // Mit dem Hammer hält man die Karte, die zerlegt werden soll, das andere Teil wird getragen. Er gilt nur für diesen einen Fund.
+  // Zwei Teile zur Wahl, nach einem Fund, beim Schatz und im Lager: Die Karten selbst sind die Knöpfe. Antippen heißt tragen, das andere Teil kommt ins Lager.
+  // Mit dem Hammer hält man die Karte, die zerlegt werden soll, das andere Teil wird getragen. Er gilt nur für diesen einen Fund, im Lager bis man es verlässt.
   // Die Karten raten nichts: Blaugrau heißt immer behalten, Gold heißt immer anlegen.
-  let hammer = null; // der Fund, für den der Hammer an ist
-  function vVergleich() {
-    const it = out.it, p = out.platz, alt = S.items[S.gear[p]], G = E.mit(S, it, p), hat = alt || (p === 'neben' && E.beidhaendig(S, S.gear)), an = S.frei.schmiede && hammer === out, paar = G && ((p === 'waffe' && G.neben !== S.gear.neben) || (p === 'neben' && G.waffe !== S.gear.waffe));
-    const fremd = alt && S.sets.some((g, i) => g && i !== S.set && Object.values(g).includes(alt.id)), was = paar ? `${E.SLOT_NAME[p]} zerlegen` : 'zerlegen', weg = (a, x) => ({ a, halt: 1, art: 'zerl', tun: `${paar ? '' : ic('hammer', 'currentColor', 18)}<b>Halten: ${was}</b><small>+${wertvoll(x)} Splitter</small>` }), nein = (x, y) => ({ art: 'nein', tun: `<b>${x}</b><small>${y}</small>` });
-    const links = !an ? { a: 'nimm:alt', art: 'beh', tun: `<b>${hat ? 'Behalten' : 'Nicht anlegen'}</b>` } : !alt ? nein('Nichts da', 'zum Zerlegen') : alt.lock ? nein('Geschützt', 'durch das Schloss') : fremd ? nein('Bleibt', 'steckt in einem anderen Set') : !G ? nein('Bleibt', 'Neues passt nicht dazu') : weg('nimm:neuz', alt);
-    const rechts = an ? weg('nimm:altz', it) : G ? { a: 'nimm:neu', art: 'wech', tun: '<b>Anlegen</b>' } : nein('Passt nicht', 'zu deiner Waffe');
-    return `<div class="mitte eng fundv"><div class="zw">${E.slotOf(it).length > 1 ? ringe(p, 'ring') : `<h2>${E.SLOT_NAME[p]}</h2>`}</div>${duell(alt, it, p, links, rechts)}<p class="vh">${an ? '<strong class="bad">Halte das Teil, das du zerlegen willst.</strong> Das andere trägst du dann.' : 'Tippe auf das Teil, das du tragen willst. Das andere kommt ins Lager.'}</p></div>
-${unterzeile(`${S.frei.karte ? btn('puppe', `${ic('puppe', 'currentColor', 22)}Testen`, 'vk') : ''}${S.frei.schmiede ? `<button type="button" class="b vk ${an ? 'heiss' : ''}" data-a="hammer" aria-pressed="${an}">${ic('hammer', 'currentColor', 22)}${an ? 'Abbrechen' : 'Zerlegen'}</button>` : ''}`, 'haelften')}`;
+  let hammer = null; // wofür der Hammer an ist
+  const wofuer = () => (V === 'platz' ? 'lager' : V === 'probe' ? probe : out);
+  // o: it, p = Platz, alt/neu = was ein Tipp links/rechts tut, neuz/altz = Halten links (altes weg) und rechts (neues weg), oben = Knöpfe in der Kopfzeile, lager
+  function auswahl(o) {
+    const { it, p } = o, alt = S.items[S.gear[p]], G = E.mit(S, it, p), hat = alt || (p === 'neben' && E.beidhaendig(S, S.gear)), an = S.frei.schmiede && hammer === wofuer(), paar = G && ((p === 'waffe' && G.neben !== S.gear.neben) || (p === 'neben' && G.waffe !== S.gear.waffe));
+    const fremd = x => S.sets.some((g, i) => g && i !== S.set && Object.values(g).includes(x.id)), was = paar ? `${E.SLOT_NAME[p]} zerlegen` : 'zerlegen', weg = (a, x) => ({ a, halt: 1, art: 'zerl', tun: `${paar ? '' : ic('hammer', 'currentColor', 18)}<b>Halten: ${was}</b><small>+${wertvoll(x)} Splitter</small>` }), nein = (x, y) => ({ art: 'nein', tun: `<b>${x}</b><small>${y}</small>` });
+    const links = !an ? { a: o.alt, art: 'beh', tun: `<b>${hat ? 'Behalten' : 'Nicht anlegen'}</b>` } : !alt ? nein('Nichts da', 'zum Zerlegen') : alt.lock ? nein('Geschützt', 'durch das Schloss') : fremd(alt) ? nein('Bleibt', 'steckt in einem anderen Set') : !G ? nein('Bleibt', 'das andere passt nicht dazu') : weg(o.neuz, alt);
+    const rechts = an ? (it.lock ? nein('Geschützt', 'durch das Schloss') : fremd(it) ? nein('Bleibt', 'steckt in einem anderen Set') : Object.values(S.gear).includes(it.id) ? nein('Bleibt', 'trägst du schon') : weg(o.altz, it)) : G ? { a: o.neu, art: 'wech', tun: '<b>Anlegen</b>' } : nein('Passt nicht', 'zu deiner Waffe');
+    const d = duell(alt, it, p, links, rechts);
+    return { mitte: `<div class="mitte eng fundv ${o.oben ? 'kopfoben' : ''}"><div class="zw">${E.slotOf(it).length > 1 ? ringe(p, o.ringe) : `<h2>${E.SLOT_NAME[p]}</h2>`}${o.oben ? `<span class="rechts">${o.oben}</span>` : ''}</div>${o.lager ? d.replace('>Neu<', '>Lager<') : d}<p class="vh">${an ? '<strong class="bad">Halte das Teil, das du zerlegen willst.</strong> Das andere trägst du dann.' : `Tippe auf das Teil, das du tragen willst. Das andere ${o.lager ? 'liegt dann im' : 'kommt ins'} Lager.`}</p></div>`,
+      knoepfe: `${S.frei.karte ? btn('puppe', `${ic('puppe', 'currentColor', 22)}Testen`, 'vk') : ''}${S.frei.schmiede ? `<button type="button" class="b vk ${an ? 'heiss' : ''}" data-a="hammer" aria-pressed="${an}">${ic('hammer', 'currentColor', 22)}${an ? (o.lager ? 'Fertig' : 'Abbrechen') : 'Zerlegen'}</button>` : ''}` };
   }
+  function vVergleich() { const x = auswahl({ it: out.it, p: out.platz, ringe: 'ring', alt: 'nimm:alt', neu: 'nimm:neu', altz: 'nimm:altz', neuz: 'nimm:neuz' }); return x.mitte + unterzeile(x.knoepfe, 'haelften'); }
   function vNeu() { const [t, x] = NEU[out.neu[0]], i = { karte: 'karte', schmiede: 'schmiede', filter: 'filter', lfm: 'filter', lfe: 'filter', set2: 'brust', turm: 'turm', burg: 'krone', talent: 'stern', set: 'brust', leg: 'krone', rift: 'portal', arte: 'krone', um: 'schmiede', stern: 'stern', eff: 'tausch', element: 'tausch', eile: 'schwert', rezept: 'karte', serie: 'schwert', raid: 'krone', hart: 'stern', drachen: 'welt', schuppe: 'neben', ur: 'krone' }[out.neu[0]]; return `<div class="mitte erschein" style="align-items:center;justify-content:center;text-align:center;background:#3a3114;gap:18px">${ic(i, 'var(--gold)', 110)}<h1 style="font-size:42px">${typeof t === 'function' ? t() : t}</h1><p style="font-size:20px;max-width:300px">${typeof x === 'function' ? x() : x}</p></div><div class="fuss" style="background:#3a3114">${btn('weiter', 'Weiter', 'h breit')}</div>${unterzeile('', '', 'background:#3a3114')}`; }
   function logZeilen(l) {
     return l.filter(x => !x.tick).slice(out.e.boss ? (innerHeight < 635 ? -2 : innerHeight < 700 ? -3 : -4) : innerHeight < 700 ? -4 : -6).map(x => `<div><i>${z(x.t, 1)} s</i><span>${x.leg ? (x.was || x.leg) : x.me ? (x.ruf ? `${x.crit ? 'Kritisch, ' : ''}${x.ruf}` : x.aus ? (x.aus === 'rinde' ? 'Die Rinde fängt den Schlag ab' : 'Er weicht aus') : x.block ? (x.platten ? (x.platte > 1 ? 'Zwei Platten zerbrechen' : 'Eine Platte zerbricht') : 'Die Rüstung ist zerstört') : x.crit ? 'Du triffst kritisch' : 'Du triffst') : x.was || 'Du wirst getroffen'}</span><strong ${x.leg && !x.d ? 'class="ok"' : x.me || x.leg ? `style="color:${farbe(out.s.el)}"${x.crit ? ' class="kr"' : ''}` : 'class="ab"'}>${x.schild ? `Schild ${z(x.schild)}` : x.leg && x.heil ? `+${z(x.heil)}` : x.d == null || (x.me && x.block) ? '' : (x.me || x.leg ? '' : '−') + z(x.d)}</strong></div>`).join('');
@@ -403,9 +406,9 @@ ${E.SLOTS.map(x => S.items[S.gear[x]]).filter(i => i && i.leg).map(i => `<p clas
   function vPlatz() { // Vergleich aus dem Inventar: getragenes Teil links, gewähltes rechts, Blättern in der Reihenfolge der Liste
     const L = zurueck ? lauf.beute.map(i => S.items[i]).filter(Boolean) : liste(), n = L.findIndex(i => i.id === teil), it = L[n]; if (!it) { V = zurueck || 'ausruestung'; zurueck = ''; return ANS[V](); }
     if (!E.slotOf(it).includes(vglPlatz)) vglPlatz = platzVon(it);
-    const p = vglPlatz, getr = E.getragen(S).includes(it.id), b = (x, t, l) => `<button type="button" class="b" data-a="teil:${x ? x.id : 0}" aria-label="${l}" ${x ? '' : 'disabled'}>${t}</button>`;
-    return `<div class="mitte eng"><div class="zw">${E.slotOf(it).length > 1 ? ringe(p, 'vglplatz') : `<h2>${E.SLOT_NAME[p]}</h2>`}<span class="rechts">${testKnopf(1)}${BED.schloss ? schloss(it) : ''}<button type="button" class="lk nb" data-a="${zurueck ? 'v:riftende' : 'v:ausruestung'}">${zurueck ? 'Zur Beute' : 'Zur Liste'}</button></span></div>${duell(S.items[S.gear[p]], it, p).replace('>Neu<', '>Lager<')}</div>
-<div class="fuss"><div class="blatt breit">${b(L[n - 1], '‹', 'Vorheriges Teil')}<span>${n + 1} von ${L.length}</span>${b(L[n + 1], '›', 'Nächstes Teil')}</div>${btn('anlegen:' + it.id + ':' + p, 'Anlegen', 'wech' + (S.frei.schmiede && !getr ? '' : ' breit'), E.mit(S, it, p) ? '' : 'disabled')}${S.frei.schmiede && !getr ? (it.lock ? btn('', 'Geschützt', 'kl', 'disabled') : halt('zerlege:' + it.id, 'Zerlegen', wertvoll(it))) : ''}</div>${nav()}`;
+    const p = vglPlatz, raus = zurueck ? 'v:riftende' : 'v:ausruestung', b = (x, t, l) => `<button type="button" class="b" data-a="teil:${x ? x.id : 0}" aria-label="${l}" ${x ? '' : 'disabled'}>${t}</button>`;
+    const x = auswahl({ it, p, lager: 1, ringe: 'vglplatz', oben: `${BED.schloss ? schloss(it) : ''}<button type="button" class="lk nb" data-a="${raus}">${zurueck ? 'Zur Beute' : 'Zur Liste'}</button>`, alt: raus, neu: `anlegen:${it.id}:${p}`, altz: `zerlege:${it.id}`, neuz: `tausche:${it.id}:${p}` });
+    return `${x.mitte}<div class="fuss"><div class="blatt breit">${b(L[n - 1], '‹', 'Vorheriges Teil')}<span>${n + 1} von ${L.length}</span>${b(L[n + 1], '›', 'Nächstes Teil')}</div>${x.knoepfe}</div>${nav()}`;
   }
   // ---- Trainingspuppe: der Spieler startet sie selbst, im Vergleich steht nie von allein eine Bewertung ----
   let pup = null; // { von, neu: Teil oder null, platz, vor/jetzt: { set, dps, el } }
@@ -694,18 +697,19 @@ if (R2) { const w = E.urOffen(S); h += `<g ${w ? 'data-a="v:ur" role="button"' :
     umteil(i) { um = { an: 1, id: +i }; V = 'um'; zeige(); }, umstelle(i) { um.i = +i; zeige(true); }, umwert(i) { um.w = +i; zeige(true); },
     umschmieden() { const it = S.items[um.id]; um.w = null; if (E.umschmieden(S, um.id, it.um ? it.um.i : um.i)) { TON.spiel('schmiede'); seit = Date.now(); } zeige(); }, umnehmen() { E.umNehmen(S, um.id, um.w); um.w = null; zeige(); },
     ring(p) { out.platz = p; zeige(); },
-    hammer() { hammer = hammer === out ? null : out; zeige(); },
+    hammer() { hammer = hammer === wofuer() ? null : wofuer(); zeige(); },
     nimm(w) { const it = out.it, p = out.platz, alt = S.gear[p]; if (w.startsWith('neu')) { E.anlegen(S, it.id, p); if (w === 'neuz' && alt) E.zerlege(S, alt); } else if (w === 'altz') E.zerlege(S, it.id); weiter(); },
     v(v) { serie = null; if (v !== 'riftende') { zurueck = ''; lauf = null; } if (S.wahl && S.wahl.art === 'wunsch' && !S.wahl.da && v !== 'wahl') S.wahl = null; if (v === 'karte' && (V === 'kampf' || V === 'bosskampf' || V === 'wahl' || V === 'probe') && (!out || out.erobert)) naechstes(); if (v === 'ausruestung' && !['platz', 'werte', 'ausruestung'].includes(V)) { slot = ''; nullen = true; } V = v; sicher = false; if (v === 'welt') { welt = S.insel; runde = E.drachenOffen(S) ? 1 : 0; if (runde && (!E.istDrache(welt) || S.siege.includes(welt))) { const i0 = Math.max(0, KREIS.indexOf(E.elVon(welt))); welt = [1, 2, 3, 4, 5, 6, 7, 8].map(i => KREIS[(i0 + i) % 8] + '2').find(k => !S.siege.includes(k)) || E.elVon(welt) + '2'; if (!E.INSEL[E.elVon(welt)]) welt = 'feuer2'; } else if (S.siege.includes(welt)) { const ins = i => KREIS.find(k => E.brauchVon(k) === E.element(E.itemStats(i))), w = E.lager(S).concat(E.getragen(S).map(i => S.items[i])).find(i => i.n && ins(i) && !S.siege.includes(ins(i))); welt = S.insel === 'start' ? (w ? ins(w) : 'wasser') : KREIS[(KREIS.indexOf(S.insel) + 1) % KREIS.length]; } } zeige(); },
     ziel(id) { S.ziel = id; zeige(); }, slot(s) { slot = slot === s ? '' : s; nullen = true; zeige(); }, alles() { slot = ''; filt.el = filt.r = ''; nullen = true; zeige(); },
-    teil(i) { if (V !== 'platz') vglPlatz = ''; teil = +i; V = 'platz'; zeige(); }, vglplatz(p) { vglPlatz = p; zeige(); },
+    teil(i) { if (V !== 'platz') { vglPlatz = ''; hammer = null; } teil = +i; V = 'platz'; zeige(); }, vglplatz(p) { vglPlatz = p; zeige(); },
+    tausche(i, p) { const alt = S.gear[p]; E.anlegen(S, +i, p); if (alt) E.zerlege(S, alt); V = zurueck || 'ausruestung'; zurueck = ''; zeige(); },
     anlegen(i, p) { E.anlegen(S, +i, p); V = zurueck || 'ausruestung'; zurueck = ''; zeige(); }, zerlege(i) { if (zurueck) { E.zerlege(S, +i); V = zurueck; zurueck = ''; zeige(); return; } const L = liste(), n = L.findIndex(x => x.id === +i); E.zerlege(S, +i); teil = (L[n + 1] || L[n - 1] || { id: 0 }).id; zeige(true); },
     filtauf() { filtAuf = !filtAuf; zeige(); }, schloss(i) { const x = S.items[i]; if (x.lock) delete x.lock; else x.lock = 1; zeige(true); },
     aufraeumen() { let x; while ((x = Object.values(S.items).find(i => E.unnuetz(S, i)))) E.zerlege(S, x.id); zeige(true); },
     hoch(i) { E.verstaerke(S, +i); zeige(true); }, lfr(v) { S.lf.r = +v; zeige(true); }, lfm(v) { S.lf.m = +v; zeige(true); }, lfe(k) { const a = S.lf.el || LFE, n = a.includes(k) ? a.filter(x => x !== k) : [...a, k]; if (n.length) S.lf.el = n.length === LFE.length ? null : n; zeige(true); }, set(i) { if (+i !== S.set) E.wechselSet(S, +i); zeige(true); },
     segen() { S.segen = { k: S.wahl.k, n: SG.n }; S.wahl = null; A.v('karte'); }, probe(n) { const it = angebot(+n); probe = { n: +n, platz: alsProbe(it, () => E.zielplatz(S, it)) }; V = 'probe'; zeige(); }, probeplatz(p) { probe.platz = p; zeige(); },
     nehmen(w) { // erst hier ist die Wahl entschieden
-      const schatz = !!S.wahl.items, it = schatz ? E.add(S, { ...S.wahl.items[probe.n] }) : E.nimmWaffe(S, probe.n); S.wahl = null; if (w === 'an') E.anlegen(S, it.id, probe.platz);
+      const schatz = !!S.wahl.items, it = schatz ? E.add(S, { ...S.wahl.items[probe.n] }) : E.nimmWaffe(S, probe.n); S.wahl = null; const alt = S.gear[probe.platz]; if (w === 'altz') E.zerlege(S, it.id); else if (w !== 'alt') { E.anlegen(S, it.id, probe.platz); if (w === 'neuz' && alt) E.zerlege(S, alt); }
       A.v(schatz ? 'karte' : 'welt');
     },
     wunsch(s) { E.wuensche(S, s); A.v('karte'); },
@@ -717,8 +721,8 @@ if (R2) { const w = E.urOffen(S); h += `<g ${w ? 'data-a="v:ur" role="button"' :
   let griff = null, satt = false;
   const los = () => { if (eile) { eile = false; app.querySelector('[data-eile]')?.classList.remove('an'); } if (!griff) return; clearTimeout(griff.uhr); griff.t.classList.remove('voll'); griff = null; };
   // Welcher Knopf wie klingt. Alles andere bekommt ein leises Tippen.
-  const KLANG = { karte: '', ton: '', kampf: '', serie: '', rift: 'portal', raid: 'portal', ur: 'portal', haerten: '', hoch: 'schmiede', umschmieden: '', herstellen: '', umnehmen: 'anlegen', zerlege: 'zerlegen', aufraeumen: 'zerlegen', anlegen: 'anlegen', nehmen: 'anlegen', talent: 'schild' };
-  const tu = t => { const [a, ...p] = t.dataset.a.split(':'), k = a === 'nimm' ? (p[0].endsWith('z') ? 'zerlegen' : p[0] === 'neu' ? 'anlegen' : 'tipp') : KLANG[a] ?? 'tipp'; if (k) TON.spiel(k); A[a](...p); if (a !== 'kampf' && a !== 'serie' && a !== 'rift' && a !== 'raid' && a !== 'ur') speichern(); };
+  const KLANG = { karte: '', ton: '', kampf: '', serie: '', rift: 'portal', raid: 'portal', ur: 'portal', haerten: '', hoch: 'schmiede', umschmieden: '', herstellen: '', umnehmen: 'anlegen', zerlege: 'zerlegen', aufraeumen: 'zerlegen', anlegen: 'anlegen', tausche: 'zerlegen', talent: 'schild' };
+  const tu = t => { const [a, ...p] = t.dataset.a.split(':'), k = a === 'nimm' || a === 'nehmen' ? (p[0].endsWith('z') ? 'zerlegen' : p[0] === 'neu' ? 'anlegen' : 'tipp') : KLANG[a] ?? 'tipp'; if (k) TON.spiel(k); A[a](...p); if (a !== 'kampf' && a !== 'serie' && a !== 'rift' && a !== 'raid' && a !== 'ur') speichern(); };
   app.addEventListener('pointerdown', ev => {
     los(); satt = false; if (spiel && ev.target.closest('[data-eile]')) { eile = true; ev.target.closest('[data-eile]').classList.add('an'); } const t = ev.target.closest('[data-halt]'); if (!t || t.disabled || spiel || ev.button) return;
     t.classList.add('voll'); griff = { t, x: ev.clientX, y: ev.clientY, uhr: setTimeout(() => { griff = null; satt = true; tu(t); }, HALTEN) };
@@ -737,7 +741,7 @@ if (R2) { const w = E.urOffen(S); h += `<g ${w ? 'data-a="v:ur" role="button"' :
   app.addEventListener('keydown', ev => { if (ev.target.id === 'nameein' && ev.key === 'Enter') { ev.preventDefault(); tu(app.querySelector('[data-a=namefertig]')); return; } if (ev.target.matches('div[data-a], .kt[data-a]') && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); tu(ev.target); } });
   app.addEventListener('click', ev => {
     if (ev.target.matches('.hap input')) return; // der Schalter für die Vibration, der Tipper selbst ist schon angekommen
-    if (ev.detail && Date.now() - seit < (V === 'vergleich' ? 520 : RUHE)) { satt = false; return; }
+    if (ev.detail && Date.now() - seit < (V === 'vergleich' || V === 'probe' ? 520 : RUHE)) { satt = false; return; }
     if (satt) { satt = false; return; } // das Loslassen nach dem Zerlegen soll auf dem nächsten Bildschirm nichts auslösen
     const t = ev.target.closest('[data-a]'); if (!t || t.disabled || (t.dataset.halt != null && ev.detail)) return; /* Tastatur und Bedienhilfen haben detail 0 */ if (spiel && !/^(serieaus|ton)/.test(t.dataset.a)) return; const a = t.dataset.a; tu(t); glimm(a);
   });
