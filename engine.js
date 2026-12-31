@@ -142,6 +142,16 @@
   const FRUEHER = { gift: ['feuer', 'Feuer reinigt das Gift'], schatten: ['blutung', 'Klingen treffen Vampire'] };
   let ALTE = {}; const brauchVon = k => ALTE[k] || INSEL[k].brauch, bildVon = k => (ALTE[k] ? FRUEHER[k][1] : INSEL[k].bild);
   const rund = S => S.siege.length > ELKEYS.length || !!S.frei.alle; // alle Inseln erobert
+  // Bosse der Elementinseln (31.12.2026): mehr Leben und Schaden, Minibosse mit kleiner Fähigkeit, Endbosse werden unter halbem Leben wütend
+  // Werte bei Stufe 20, 60 und 90, dazwischen gleichmäßig. el gleicht aus, dass manche Fähigkeiten schwächer sind. Dracheninseln bleiben ohne diese Werte.
+  const HART_BOSS = { zeit: 40, hp: [1.6, 1.35, 1.45], dps: [1.8, 1.45, 1.6], mhp: [1.4, 1.2, 1.3], mdps: [1.7, 1.4, 1.6], el: { pflanze: 1.15, heilig: 1.2, schatten: 1.15, blitz: 1.05, gift: 0.95 } };
+  const zwischen = (v, L) => (L <= 60 ? v[0] + (v[1] - v[0]) * Math.max(0, (L - 20) / 40) : v[1] + (v[2] - v[1]) * Math.min(1, (L - 60) / 30));
+  // [normal, in Wut, Miniboss]
+  const KRAFT = { feuer: [5, 3, 8], gift: [0.04, 0.07, 0.02], pflanze: [5, 3, 8], heilig: [0.15, 0.15, 0.08], blutung: [0.5, 0.5, 0.3], schatten: [0.01, 0.02, 0.005], blitz: [4, 3, 6], wasser: [6, 4, 9] };
+  const KLEIN = { feuer: 'Alle 8 Sekunden trifft dich eine Feuerwelle mit doppeltem Schaden.', gift: 'Das Gift wird mit jedem Treffer etwas stärker.', pflanze: 'Alle 8 Sekunden wächst eine Rinde, die deinen nächsten Treffer abfängt.', heilig: 'Unter halbem Leben heilt sich dieser Gegner einmal um 8 %.', blutung: 'Unter 30 % Leben greift dieser Gegner doppelt so schnell an.', schatten: 'Dieser Gegner heilt sich mit jedem Treffer ein wenig.', blitz: 'Dieser Gegner weicht jedem sechsten Treffer aus.', wasser: 'Alle 9 Sekunden friert er dich für 1 Sekunde ein.' };
+  const WUT = { feuer: 'die Feuerwelle kommt alle 3 Sekunden', gift: 'das Gift wird fast doppelt so schnell stärker', pflanze: 'die Rinde wächst alle 3 Sekunden', heilig: 'bei einem Viertel Leben heilt er sich noch einmal um 15 %', blutung: 'er schlägt dazu 25 % härter zu', schatten: 'die Heilung ist doppelt so stark', blitz: 'er weicht jedem dritten Treffer aus', wasser: 'er friert dich alle 4 Sekunden ein' };
+  const KRAFTNAME = { feuer: 'Feuerwelle', gift: 'Steigendes Gift', pflanze: 'Rinde', heilig: 'Heilung', blutung: 'Raserei', schatten: 'Bluttrank', blitz: 'Ausweichen', wasser: 'Frost' };
+  const kraftText = b => (!b.kraft ? '' : b.klein ? KLEIN[b.kraft] : INSEL[b.kraft].kraft);
   const FALSCH = 0.2; // Schaden gegen Bosse einer Elementinsel ohne das passende Element (80 % weniger)
   // Vorlagen für Bosse nach Merkmal
   const VORLAGE = { dornen: { hp: 2.7, dps: 0.5, dorn: 4 }, hart: { hp: 3, dps: 2.3 }, tor: { hp: 5, dps: 0.6 }, schild: { hp: 4.5, dps: 1.2 }, regen: { hp: 3.4, dps: 1.2 } };
@@ -186,8 +196,8 @@
       const M = Object.keys(VORLAGE).sort(() => r() - 0.5), B = {}, T = tiles(F);
       T.m1.L = base + 3; T.m2.L = base + 6; T.m3.L = base + 9; T.burg.L = base + 10;
       const namen = I.minis.slice().sort(() => r() - 0.5);
-      ['m1', 'm2', 'm3'].forEach((m, i) => { B[m] = { n: namen[i], L: T[m].L, t: M[i], ...VORLAGE[M[i]], brauch: I.brauch }; });
-      B.burg = { n: I.boss, L: base + 10, t: M[3], ...VORLAGE[M[3]], brauch: I.brauch, kraft: el }; B.burg.hp *= 1.1; B.burg.dps *= 1.1; if (drache) { B.burg.atem = 1; B.burg.hp *= 1.3; B.burg.dps *= DRACHENDPS; }
+      ['m1', 'm2', 'm3'].forEach((m, i) => { B[m] = { n: namen[i], L: T[m].L, t: M[i], ...VORLAGE[M[i]], brauch: I.brauch, ...(drache ? {} : { kraft: el, klein: 1 }) }; });
+      B.burg = { n: I.boss, L: base + 10, t: M[3], ...VORLAGE[M[3]], brauch: I.brauch, kraft: el }; B.burg.hp *= 1.1; B.burg.dps *= 1.1; if (!drache) B.burg.wut = 1; if (drache) { B.burg.atem = 1; B.burg.hp *= 1.3; B.burg.dps *= DRACHENDPS; }
       // Der Wunschschrein bekommt ein leeres Feld nahe am Start, mit eigenem Zufall, damit schon begonnene Inseln gleich bleiben
       const w = zufall(seed + 7), leer = F.filter(t => !t.typ && t.D >= 1), nah = Math.min(...leer.map(t => Math.abs(t.D - 2))); pick(w, leer.filter(t => Math.abs(t.D - 2) === nah)).typ = 'wunsch';
       // Auf einem unscheinbaren Feld liegt ein Rezept der Insel, ebenfalls mit eigenem Zufall
@@ -355,7 +365,7 @@
   function enemy(id, r) {
     // Bosse lassen weniger nach als normale Gegner, weil legendäre Kräfte dazukommen
     const ab = HIER ? Math.max(0, TILE[id].L - 10) : 0, K = HIER ? 1.35 * Math.pow(BOSS[id] ? 0.9985 : 0.996, ab) : 1, KD = HIER ? 1.05 * Math.pow(BOSS[id] ? 0.993 : 0.99, ab) : 1;
-    if (BOSS[id]) { const b = BOSS[id], k = eg(b.L); return { id, boss: 1, n: b.n, L: b.L, t: b.t, dorn: b.dorn, brauch: b.brauch, kraft: b.kraft, atem: b.atem, hp: 95 * k * K * b.hp * (b.t === 'tor' ? 1.6 : 1), dps: 7.5 * k * KD * b.dps * (b.t === 'tor' ? 0.4 : 1) }; }
+    if (BOSS[id]) { const b = BOSS[id], k = eg(b.L), H = HART_BOSS, hart = b.klein || b.wut, el = H.el[b.kraft] || 1, XH = hart ? zwischen(b.klein ? H.mhp : H.hp, b.L) : 1, XD = hart ? zwischen(b.klein ? H.mdps : H.dps, b.L) * (b.klein ? (1 + el) / 2 : el) : 1; return { id, boss: 1, klein: b.klein, wut: b.wut, lim: hart ? H.zeit : 0, n: b.n, L: b.L, t: b.t, dorn: b.dorn, brauch: b.brauch, kraft: b.kraft, atem: b.atem, hp: XH * 95 * k * K * b.hp * (b.t === 'tor' ? 1.6 : 1), dps: XD * 7.5 * k * KD * b.dps * (b.t === 'tor' ? 0.4 : 1) }; }
     const L = TILE[id].L, k = eg(L), t = L < 4 ? null : pick(r, Object.keys(TRAIT));
     return { id, n: pick(r, HIER ? INSEL[HIER].feinde : NAMEN), L, t, hp: 95 * k * K * 0.65 * (t === 'tor' ? 1.6 : 1), dps: 7.5 * k * KD * (L < 2 ? 0.9 : 1.55) * (t === 'tor' ? 0.4 : 1) };
   }
@@ -363,7 +373,7 @@
     platten = e => (e.t !== 'schild' ? 0 : e.boss ? PLATTEN.boss : PLATTEN.feld);
   const schutz = (e, s) => { const a = s.arm * (e.t === 'hart' ? 2 : 1); return 1 - a / (a + 30 * eg(e.L)); };
   const passt = (e, s) => (!e.brauch || s.el === e.brauch ? 1 : FALSCH);
-  const zeit = (e, s) => LIMIT + (s.tal.leben > 4 ? 3 : 0);
+  const zeit = (e, s) => ((e && e.lim) || LIMIT) + (s.tal.leben > 4 ? 3 : 0);
   // Schätzung vor dem Kampf: wie lange brauchst du, wie lange hältst du durch
   function schaetze(s, e) {
     s = fuer(s, e);
@@ -383,10 +393,10 @@
   const TAKT = 1.6;
   // von = { hp, max, einmal } für Rifts: mitgenommenes Leben, restliche Zeit und verbrauchte Rettungen
   function fight(s, e, r, von = {}) {
-    s = fuer(s, e);
+    s = fuer(s, e); const KR = KRAFT[e.kraft], stark = () => KR[e.klein ? 2 : wuetend ? 1 : 0]; let wuetend = false, rast = e.kraft === 'blutung' && !e.wut; // Fähigkeit des Bosses: normal, in Wut oder klein
     const log = []; log.push = o => { o.sg = schild; o.zu = [F.feuer ? brandBis : -1, F.blutung ? wunde : -1, landet]; /* für die Zeichen im Kampf: Brand bis, Wunde bis, Treffer mit Wirkung */ return Array.prototype.push.call(log, o); }; const M = s.tal.magie, A = s.tal.angriff, U = s.tal.leben, f = passt(e, s);
     const einmal = von.einmal || {}; let hp = von.hp || s.hp, eh = e.hp, t1 = 1 / s.rate * 0.8, t2 = TAKT, shield = platten(e), verl = 0, last = 0, t = 0, nr = 0, schlag = 0, welle = 5, frost = 6, sicher = false, serie = -9, zaeh = U > 5 && !einmal.zaeh;
-    const F = s.eff, K0 = s.leg || LNULL; const N = stacheln(s), stich0 = () => N * (K.blutdorn && r() * 100 < krit(s) ? 1 + s.cd / 100 : 1); let rache = 0, borke = 5, zweite = e.kraft === 'heilig', aureole = K0.aureole, brandBis = -1, wunde = -1, giftig = 0, landet = 0;
+    const F = s.eff, K0 = s.leg || LNULL; const N = stacheln(s), stich0 = () => N * (K.blutdorn && r() * 100 < krit(s) ? 1 + s.cd / 100 : 1); let rache = 0, borke = 5, zweite = e.kraft === 'heilig', dritte = zweite && e.wut, aureole = K0.aureole, brandBis = -1, wunde = -1, giftig = 0, landet = 0;
     const K = s.leg || LNULL, W = K ? 1 + K.reisser / 100 : 1, brand = []; let takt = 1, faust = 4, natter = 0, blut = -1, brennt = false, phiole = K && K.phiole, pakt = K && K.pakt, schild = (K ? K.eis : 0) + s.sch, geheilt = 0;
     if (K && K.winter) { t2 += K.winter; log.push({ t: 0, leg: LEG.winter.k, was: `${LEG.winter.k}: eingefroren`, eh, hp }); }
     if (schild) log.push({ t: 0, leg: K && K.eis ? LEG.eis.k : ATTR.sch.n, schild, eh, hp });
@@ -400,11 +410,14 @@
       if (phiole && eh > 0 && eh < e.hp * 0.3) { const d = phiole * f * ziel(); phiole = 0; tut(d); log.push({ t, leg: LEG.phiole.k, d, eh: Math.max(0, eh), hp: Math.max(0, hp) }); }
       if (pakt && hp > 0 && hp < s.hp * 0.3) { const heil = Math.min(pakt * mehr(), s.hp - hp); pakt = 0; hp += heil; log.push({ t, leg: LEG.pakt.k, heil, eh: Math.max(0, eh), hp }); }
       if (aureole && hp > 0 && hp < s.hp / 2) { schild += aureole; log.push({ t, leg: LEG.aureole.k, schild: aureole, eh: Math.max(0, eh), hp }); aureole = 0; }
-      if (zweite && eh > 0 && eh < e.hp / 2) { zweite = false; eh += e.hp * 0.15; log.push({ t, was: 'Er heilt sich', eh, hp: Math.max(0, hp) }); }
+      if (e.wut && !wuetend && eh > 0 && eh < e.hp / 2) { wuetend = true; log.push({ t, wut: 1, was: 'Der Endboss wird wütend', eh, hp: Math.max(0, hp) }); }
+      if (rast && eh > 0 && eh < e.hp * stark()) { rast = false; log.push({ t, was: 'Raserei', eh, hp: Math.max(0, hp) }); }
+      if (dritte && !zweite && eh > 0 && eh < e.hp / 4) { dritte = false; eh += e.hp * 0.15; log.push({ t, was: 'Er heilt sich', eh, hp: Math.max(0, hp) }); }
+      if (zweite && eh > 0 && eh < e.hp / 2) { zweite = false; eh += e.hp * stark(); log.push({ t, was: 'Er heilt sich', eh, hp: Math.max(0, hp) }); }
     };
     const max = von.max || (e.boss ? zeit(e, s) : 60), ende = o => ({ t, log, hp: Math.max(0, hp), rest: Math.max(0, eh) / e.hp, verl: verl / s.hp, f, ...o });
     for (;;) {
-      if (e.kraft === 'wasser' && t1 > frost) { t1 = Math.max(t1, frost + 1); log.push({ t: frost, was: 'Du bist eingefroren', eh: Math.max(0, eh), hp }); frost += 6; }
+      if (e.kraft === 'wasser' && t1 > frost) { t1 = Math.max(t1, frost + 1); log.push({ t: frost, was: 'Du bist eingefroren', eh: Math.max(0, eh), hp }); frost += stark(); }
       const tick = takt < Math.min(t1, t2), me = t1 <= t2; t = tick ? takt : me ? t1 : t2;
       if (t > max) { t = max; break; }
       if (e.t === 'regen') { eh = Math.min(e.hp, eh + e.hp * 0.012 * (t - last)); } if (s.reg) { const x = Math.min(s.hp - hp, s.reg * mehr() * (t - last)); hp += x; geheilt += x; } last = t;
@@ -429,10 +442,10 @@
         const crit = sicher || r() * 100 < krit(s); nr++; sicher = false;
         if (crit && A > 5 && t - serie >= 5) { sicher = true; serie = t; }
         t1 += 1 / s.rate / (K && K.blutdurst ? Math.min(2, 1 + ARTE.durst * nr) : 1) * (crit && A > 3 ? 0.7 : 1);
-        let d = s.hit * (0.92 + 0.16 * r()) * (crit ? 1 + s.cd / 100 : 1) * f, aus = e.kraft === 'blitz' && nr % 4 === 0;
+        let d = s.hit * (0.92 + 0.16 * r()) * (crit ? 1 + s.cd / 100 : 1) * f, aus = e.kraft === 'blitz' && nr % stark() === 0;
         if (M > 2 && nr === 1) d *= 3; if (M > 5 && t < 10) d *= 1.2; if (A > 4 && eh < e.hp / 2) d *= 1.2;
         let ex = 0, ruf = '', platte = 0;
-        if (shield > 0) { platte = Math.min(shield, A > 2 ? 2 : 1); shield -= platte; d = 0; aus = false; } else if (e.kraft === 'pflanze' && t >= borke) { borke += 5; d = 0; aus = 'rinde'; } else if (aus) d = 0;
+        if (shield > 0) { platte = Math.min(shield, A > 2 ? 2 : 1); shield -= platte; d = 0; aus = false; } else if (e.kraft === 'pflanze' && t >= borke) { borke += stark(); d = 0; aus = 'rinde'; } else if (aus) d = 0;
         else if (K) { // Zusatzschaden legendärer Kräfte bei diesem Treffer
           const plus = (k, v) => { ex += v; if (v > 0) ruf = LEG[k].k; };
           if (K.krallen) ex += K.krallen; if (K.seelen && eh < e.hp / 2) plus('seelen', K.seelen); if (K.himmel && crit) plus('himmel', K.himmel);
@@ -443,11 +456,11 @@
         const heil = Math.min(s.hp - hp, d * heilt(s) * mehr()), dorn = dornen(e); verl += dorn; tut(d); hp += heil - dorn; if (F.heilig && d > 0 && schild < s.barriere) schild = Math.min(s.barriere, schild + d * F.heilig);
         log.push({ t, me: 1, d: d - blitz, blitz: still ? 0 : blitz, ruf, still, heil, dorn, crit, block: !d, aus, platten: shield, platte, falsch: f < 1, eh: Math.max(0, eh), hp: Math.max(0, hp) }); danach();
       } else {
-        t2 += (e.kraft === 'blutung' && eh < e.hp / 2 ? TAKT / 2 : TAKT) / (1 - K.frost / 100) / (1 - F.wasser); schlag++;
+        t2 += (e.kraft === 'blutung' && eh < e.hp * stark() ? TAKT / 2 : TAKT) / (1 - K.frost / 100) / (1 - F.wasser); schlag++;
         let d = e.dps * TAKT * (e.t === 'hart' ? 1.25 : 1) * schutz(e, s) * (0.9 + 0.2 * r()), was = '';
-        if (e.kraft === 'feuer' && t >= welle) { d *= 2; welle += 5; was = 'Feuerwelle'; } if (e.kraft === 'gift') d *= 1 + 0.04 * (schlag - 1);
+        if (e.kraft === 'feuer' && t >= welle) { d *= 2; welle += stark(); was = 'Feuerwelle'; } if (e.kraft === 'gift') { d *= 1 + stark() * (schlag - 1); if (schlag % 5 === 0) was = 'Das Gift wird stärker'; } if (e.kraft === 'blutung' && wuetend) d *= 1.25;
         if (U > 2 && schlag === 1) { d = 0; was = 'Der Schlag verfehlt dich'; }
-        if (e.kraft === 'schatten' && d) { eh = Math.min(e.hp, eh + e.hp * 0.01); was = 'Sie trinkt dein Blut'; }
+        if (e.kraft === 'schatten' && d) { eh = Math.min(e.hp, eh + e.hp * stark()); was = 'Trinkt dein Blut'; }
         if (eis > 0) { const x = Math.min(eis, d); eis -= x; d -= x; if (eis <= 0) { const b = s.eisSchlag * f * ziel(); tut(b); log.push({ t, leg: LEG.gletscher.n, d: b, gross: 1, eh: Math.max(0, eh), hp }); } else if (!was) was = 'Dein Schild hält'; }
         const fang = Math.min(schild, d); schild -= fang; d -= fang; if (fang && !was) was = d < 0.5 ? 'Dein Schild hält' : 'Dein Schild bricht'; const bruch = K.vergelt && fang && schild <= 0 && t >= rache;
         let stich = 0; if (N && was !== 'Der Schlag verfehlt dich' && shield <= 0) { stich = stich0() * f * ziel(); tut(stich); } // Dornen: Wer dich trifft, verletzt sich
@@ -671,7 +684,7 @@
   // ---- Rifts: zwei Portale, Stufe selbst gewählt, 10 Kämpfe und ein Boss auf Zeit. Dein Leben nimmst du mit. ----
   const RIFT = { ab: 2, kaempfe: 10, zeit: 60, teile: 3 };
   // Empfohlene Macht im Schnitt über das Set. Gemessen am 29.12.2026 mit den jeweils stärksten Teilen nach Macht und dem passenden Element: damit gewinnt der Testspieler etwa 8 von 10 Mal.
-  const EMPF = { startmini: -3, start: -8, mini: -10, burg: -8, drache: -3, rift: 9, raid: -8 }, empfohlen = id => Math.max(1, BOSS[id].L + (id !== 'burg' ? (HIER ? EMPF.mini : EMPF.startmini) : !HIER ? EMPF.start : DRACHE ? EMPF.drache : EMPF.burg)), riftEmpfohlen = n => riftL(n) + EMPF.rift, raidEmpfohlen = n => raidL(n) + EMPF.raid;
+  const EMPF = { startmini: -3, start: -8, mini: -6, burg: -4, drache: -3, rift: 9, raid: -8 }, empfohlen = id => Math.max(1, BOSS[id].L + (id !== 'burg' ? (HIER ? EMPF.mini : EMPF.startmini) : !HIER ? EMPF.start : DRACHE ? EMPF.drache : EMPF.burg)), riftEmpfohlen = n => riftL(n) + EMPF.rift, raidEmpfohlen = n => raidL(n) + EMPF.raid;
   const riftOffen = S => S.siege.length >= RIFT.ab, riftL = n => 14 + 2 * n, riftM = n => 12 + 2 * n;
   function riftStand(S, r = rnd) { if (!S.rift) { S.rift = { max: 1, stufe: 1, wahl: 0, ohne: 0, siege: 0, rot: 0 }; portale(S, r); } return S.rift; }
   function portale(S, r) { // eines der beiden Portale verlangt möglichst ein Element, von dem du schon einige Teile hast
@@ -771,6 +784,6 @@
   const SERIE = 5, serie = S => SERIE * S.siege.length;
   function wechselSet(S, i) { S.sets[S.set] = { ...S.gear }; S.set = i; S.gear = { ...S.sets[i] }; }
 
-  const E = { PUPPE, puppe, mitPlus, schutz, stufe, SEGEN, segenZiehen, LF, lfMacht, lfElement, filtert, setMacht, EILAB, eilOffen, inselBase, raidEmpfohlen, ESSENZ, essenzWert, RAID, raidOffen, raidL, raidMacht, raidPreis, raidStand, raidBoss, raidSets, raidBereit, raidKampf, raid, setGear, mitStufe, nimmArtefakt, HART, hartOffen, hartWert, kannHaerten, haerten, empfohlen, riftEmpfohlen, essenz, brauchVon, bildVon, rund, stacheln, SCHILDMAX, XP, level, xpTeil, talentpunkte, REZEPT, rezeptMacht, riftKerne, kannHerstellen, herstellen, EFF, EFFTEXT, effekte, SCHUTZ, GRENZEN, schutzwert, POOL, STERN, stern, meistern, attrWert, UM, umKosten, umOffen, umschmieden, umNehmen, RIFT, RB, ARTE, ROTKEYS, riftOffen, riftL, riftStand, riftBlick, riftBoss, riftKampf, riftChance, riftBeute, rift, SERIE, serie, platten, WUNSCH, WUNSCHPLATZ, wunsch, wunschfeld, wuensche, LEG, LEGKEYS, legende, ELEMENTE, ELKEYS, element, SLOTS, SLOT_NAME, ARTEN, ATTR, RAR, SPLITTER, KOSTEN, TRAIT, get BOSS() { return BOSS; }, get MAP() { return MAP; }, get TILE() { return TILE; }, get HIER() { return HIER; }, get DRACHE() { return DRACHE; }, DRACHEN, ATEM, elVon, istDrache, drachenOffen, schuppen, UR, urOffen, urKoepfe, urSets, urKampf, ur, INSEL, PROZENT, stufe, proPunkt, HYBRID, vergeben, fuer, FALSCH, BEUTE, GRENZE, grenze, zweihand, TALENT, KOENIG, MAGIE, punkte, zeit, passt, burgFelder, reise, lande, nimmWaffe, koenigswaffe, mit, beidhaendig, get FELD_KAEMPFE() { return feldKaempfe(); }, LAGER, LIMIT, near, dist, macht, art, name, g, makeItem, itemStats, stats, enemy, schaetze, note, fight, neu, lade, add, lager, getragen, zielplatz, wert, anlegen, vergleich, besser, unnuetz, zerlege, kosten, verstaerke, erobert, minis, burgOffen, waehlbar, sicht, kaempfe, wechselSet, slotOf };
+  const E = { kraftText, KRAFTNAME, KLEIN, WUT, PUPPE, puppe, mitPlus, schutz, stufe, SEGEN, segenZiehen, LF, lfMacht, lfElement, filtert, setMacht, EILAB, eilOffen, inselBase, raidEmpfohlen, ESSENZ, essenzWert, RAID, raidOffen, raidL, raidMacht, raidPreis, raidStand, raidBoss, raidSets, raidBereit, raidKampf, raid, setGear, mitStufe, nimmArtefakt, HART, hartOffen, hartWert, kannHaerten, haerten, empfohlen, riftEmpfohlen, essenz, brauchVon, bildVon, rund, stacheln, SCHILDMAX, XP, level, xpTeil, talentpunkte, REZEPT, rezeptMacht, riftKerne, kannHerstellen, herstellen, EFF, EFFTEXT, effekte, SCHUTZ, GRENZEN, schutzwert, POOL, STERN, stern, meistern, attrWert, UM, umKosten, umOffen, umschmieden, umNehmen, RIFT, RB, ARTE, ROTKEYS, riftOffen, riftL, riftStand, riftBlick, riftBoss, riftKampf, riftChance, riftBeute, rift, SERIE, serie, platten, WUNSCH, WUNSCHPLATZ, wunsch, wunschfeld, wuensche, LEG, LEGKEYS, legende, ELEMENTE, ELKEYS, element, SLOTS, SLOT_NAME, ARTEN, ATTR, RAR, SPLITTER, KOSTEN, TRAIT, get BOSS() { return BOSS; }, get MAP() { return MAP; }, get TILE() { return TILE; }, get HIER() { return HIER; }, get DRACHE() { return DRACHE; }, DRACHEN, ATEM, elVon, istDrache, drachenOffen, schuppen, UR, urOffen, urKoepfe, urSets, urKampf, ur, INSEL, PROZENT, stufe, proPunkt, HYBRID, vergeben, fuer, FALSCH, BEUTE, GRENZE, grenze, zweihand, TALENT, KOENIG, MAGIE, punkte, zeit, passt, burgFelder, reise, lande, nimmWaffe, koenigswaffe, mit, beidhaendig, get FELD_KAEMPFE() { return feldKaempfe(); }, LAGER, LIMIT, near, dist, macht, art, name, g, makeItem, itemStats, stats, enemy, schaetze, note, fight, neu, lade, add, lager, getragen, zielplatz, wert, anlegen, vergleich, besser, unnuetz, zerlege, kosten, verstaerke, erobert, minis, burgOffen, waehlbar, sicht, kaempfe, wechselSet, slotOf };
   if (typeof module !== 'undefined') module.exports = E; else root.E = E;
 })(this);
