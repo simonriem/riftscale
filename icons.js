@@ -1,4 +1,5 @@
 window.ICONS = {
+ "puppe": '<circle cx="12" cy="5" r="3" fill="currentFill"/><path d="M8 9.500h8l1 8H7z" fill="currentFill"/><path d="M8 11L2.500 9.500M16 11l5.500-1.500M12 17.500V22M8 22h8"/>',
  "herz": '<path d="M12 21C5 15 3 11.500 3 8.500a4.500 4.500 0 0 1 9-1.500 4.500 4.500 0 0 1 9 1.500C21 11.500 19 15 12 21z" fill="currentFill"/>', "krit": '<circle cx="12" cy="12" r="7" fill="currentFill"/><path d="M12 2v6M12 16v6M2 12h6M16 12h6"/>',
  "tempo": '<path d="M4 6l6 6-6 6M12 6l6 6-6 6"/>', "trank": '<path d="M9 3h6M10 3v6L5 18a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/><path d="M7.500 14h9l2 5H5.500z" fill="currentFill"/>',
  "heilig": '<circle cx="12" cy="12" r="4.500" fill="currentFill"/><path d="M12 1.500v3.500M12 19v3.500M1.500 12H5M19 12h3.500M4.600 4.600l2.500 2.500M16.900 16.900l2.500 2.500M19.400 4.600l-2.500 2.500M7.100 16.900l-2.500 2.500"/>', "pflanze": '<path d="M20 3C9 3 4 8 5 17c9 1 15-4 15-14z" fill="currentFill"/><path d="M3 21C6 15 10 11 15 8"/>',

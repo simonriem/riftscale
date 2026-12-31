@@ -308,6 +308,8 @@
     const alt = S.segen, mit = k => { S.segen = k ? { k, n: 1 } : null; const w = wert(stats(S)); S.segen = alt; return w; }, w0 = mit('');
     return pick(r, [...SEGEN.KAMPF.filter(k => mit(k) >= w0 * SEGEN.min), ...SEGEN.BEUTE.filter(k => (k !== 'essenz' || HIER) && (k !== 'splitter' || S.frei.schmiede))]);
   }
+  let PLUS = null; // Probe: Was wäre mit ein paar Punkten mehr? [Wert, Punkte]
+  const mitPlus = (S, k, n) => { PLUS = [k, n]; try { return stats(S); } finally { PLUS = null; } };
   function werte(S, gear, wahl) {
     const o = { dps: 0, hp: 60, arm: 0, kraft: 0, zauber: 0, cc: 0, cd: 0, as: 0, ls: 0, reg: 0, dor: 0, sch: 0, rate: 1.25, w: null, ...NULL }, K = { ...LNULL }; let hatLeg = false;
     const G = gear || S.gear, zwei = beidhaendig(S, G);
@@ -317,6 +319,7 @@
       if (it.leg) { hatLeg = true; const l = legende(it), D = LEG[it.leg]; if (D.attr) o[D.attr] += l.x; else K[D.wie || it.leg] = Math.min(K[D.wie || it.leg] + l.w, D.max || 1e9); }
       if (s === 'waffe') { o.rate = art(it).rate; o.w = art(it).n; }
     }
+    if (PLUS) o[PLUS[0]] += PLUS[1];
     o.pkt = {}; for (const k of PROZENT) { o.pkt[k] = o[k]; o[k] /= proPunkt(k); } o.cc += 5; o.cd += 50;
     const d0 = o.dps, h0 = o.hp;
     const SG = S.segen && S.segen.n > 0 ? S.segen.k : ''; if (SG === 'schaden') o.dps *= 1.2; if (SG === 'leben') o.hp *= 1.2; if (SG === 'krit') o.cc += SEGEN.krit; if (SG === 'multi') o.cd += SEGEN.multi; if (SG === 'tempo') o.as += SEGEN.tempo;
@@ -717,6 +720,17 @@
     const P = S.raid.drei[i], L = raidL(S.raid.stufe), k = eg(L), V = VORLAGE[P.t], ab = L - 10;
     return { id: 'raid', boss: 1, n: 'Der Wandler', L, t: P.t, dorn: V.dorn, brauch: INSEL[P.el].brauch, kraft: P.el, hp: 95 * k * 1.35 * Math.pow(0.9985, ab) * V.hp * RAID.hp * (P.t === 'tor' ? 1.6 : 1), dps: 7.5 * k * 1.05 * Math.pow(0.993, ab) * V.dps * RAID.dps * (P.t === 'tor' ? 0.4 : 1) };
   }
+  // Trainingspuppe: viele Kämpfe auf einmal gegen einen Gegner ohne Schwäche und ohne Kraft. Seine Schläge tun nicht weh, lösen aber Dornen aus.
+  // Beide Seiten eines Vergleichs bekommen dieselben Zufallszahlen und dasselbe Leben, damit nur die Ausrüstung den Unterschied macht.
+  const PUPPE = { zeit: 20, n: 300 };
+  function puppe(s, hp = s.show * PUPPE.zeit, n = PUPPE.n) {
+    const e = { n: 'Trainingspuppe', t: '', L: stufe(), hp: Math.max(1, hp), dps: 0 }, teile = {}; let zeit = 0, schaden = 0, summe = 0; const plus = (k, v) => { if (v > 0) { teile[k] = (teile[k] || 0) + v; summe += v; } };
+    for (let i = 0; i < n; i++) {
+      const k = fight(s, e, zufall(i * 7919 + 11), { max: 120 }); zeit += k.t; schaden += e.hp * (1 - k.rest);
+      for (const o of k.log) { if (o.me === 1) { if (!o.still) { plus(o.crit ? 'krit' : 'treffer', o.d); plus('blitz', o.blitz); } } else if (o.tick) { for (const [x, v] of o.fx || []) plus(x, v); } else if (o.me === 0) plus('pflanze', o.stich); else if (o.leg) plus('legende', o.d); }
+    }
+    for (const k in teile) teile[k] /= summe; return { dps: s.show > 0 ? schaden / zeit : 0, teile };
+  }
   const setGear = (S, i) => (i === S.set ? S.gear : S.sets[i]) || {}, mitStufe = (L, f) => { const alt = RIFTL; RIFTL = L; try { return f(); } finally { RIFTL = alt; } };
   // Für jede Gestalt das beste Set: erst das Element, dann die Stärke. Von Hand gewählte Sets bleiben.
   const setFuer = (S, e, L) => mitStufe(L, () => S.sets.map((_, i) => { const s = fuer(stats(S, setGear(S, i)), e); return [wert(s) * (passt(e, s) === 1 ? 1e6 : 1), i]; }).sort((a, b) => b[0] - a[0])[0][1]);
@@ -757,6 +771,6 @@
   const SERIE = 5, serie = S => SERIE * S.siege.length;
   function wechselSet(S, i) { S.sets[S.set] = { ...S.gear }; S.set = i; S.gear = { ...S.sets[i] }; }
 
-  const E = { SEGEN, segenZiehen, LF, lfMacht, lfElement, filtert, setMacht, EILAB, eilOffen, inselBase, raidEmpfohlen, ESSENZ, essenzWert, RAID, raidOffen, raidL, raidMacht, raidPreis, raidStand, raidBoss, raidSets, raidBereit, raidKampf, raid, setGear, mitStufe, nimmArtefakt, HART, hartOffen, hartWert, kannHaerten, haerten, empfohlen, riftEmpfohlen, essenz, brauchVon, bildVon, rund, stacheln, SCHILDMAX, XP, level, xpTeil, talentpunkte, REZEPT, rezeptMacht, riftKerne, kannHerstellen, herstellen, EFF, EFFTEXT, effekte, SCHUTZ, GRENZEN, schutzwert, POOL, STERN, stern, meistern, attrWert, UM, umKosten, umOffen, umschmieden, umNehmen, RIFT, RB, ARTE, ROTKEYS, riftOffen, riftL, riftStand, riftBlick, riftBoss, riftKampf, riftChance, riftBeute, rift, SERIE, serie, platten, WUNSCH, WUNSCHPLATZ, wunsch, wunschfeld, wuensche, LEG, LEGKEYS, legende, ELEMENTE, ELKEYS, element, SLOTS, SLOT_NAME, ARTEN, ATTR, RAR, SPLITTER, KOSTEN, TRAIT, get BOSS() { return BOSS; }, get MAP() { return MAP; }, get TILE() { return TILE; }, get HIER() { return HIER; }, get DRACHE() { return DRACHE; }, DRACHEN, ATEM, elVon, istDrache, drachenOffen, schuppen, UR, urOffen, urKoepfe, urSets, urKampf, ur, INSEL, PROZENT, stufe, proPunkt, HYBRID, vergeben, fuer, FALSCH, BEUTE, GRENZE, grenze, zweihand, TALENT, KOENIG, MAGIE, punkte, zeit, passt, burgFelder, reise, lande, nimmWaffe, koenigswaffe, mit, beidhaendig, get FELD_KAEMPFE() { return feldKaempfe(); }, LAGER, LIMIT, near, dist, macht, art, name, g, makeItem, itemStats, stats, enemy, schaetze, note, fight, neu, lade, add, lager, getragen, zielplatz, wert, anlegen, vergleich, besser, unnuetz, zerlege, kosten, verstaerke, erobert, minis, burgOffen, waehlbar, sicht, kaempfe, wechselSet, slotOf };
+  const E = { PUPPE, puppe, mitPlus, schutz, stufe, SEGEN, segenZiehen, LF, lfMacht, lfElement, filtert, setMacht, EILAB, eilOffen, inselBase, raidEmpfohlen, ESSENZ, essenzWert, RAID, raidOffen, raidL, raidMacht, raidPreis, raidStand, raidBoss, raidSets, raidBereit, raidKampf, raid, setGear, mitStufe, nimmArtefakt, HART, hartOffen, hartWert, kannHaerten, haerten, empfohlen, riftEmpfohlen, essenz, brauchVon, bildVon, rund, stacheln, SCHILDMAX, XP, level, xpTeil, talentpunkte, REZEPT, rezeptMacht, riftKerne, kannHerstellen, herstellen, EFF, EFFTEXT, effekte, SCHUTZ, GRENZEN, schutzwert, POOL, STERN, stern, meistern, attrWert, UM, umKosten, umOffen, umschmieden, umNehmen, RIFT, RB, ARTE, ROTKEYS, riftOffen, riftL, riftStand, riftBlick, riftBoss, riftKampf, riftChance, riftBeute, rift, SERIE, serie, platten, WUNSCH, WUNSCHPLATZ, wunsch, wunschfeld, wuensche, LEG, LEGKEYS, legende, ELEMENTE, ELKEYS, element, SLOTS, SLOT_NAME, ARTEN, ATTR, RAR, SPLITTER, KOSTEN, TRAIT, get BOSS() { return BOSS; }, get MAP() { return MAP; }, get TILE() { return TILE; }, get HIER() { return HIER; }, get DRACHE() { return DRACHE; }, DRACHEN, ATEM, elVon, istDrache, drachenOffen, schuppen, UR, urOffen, urKoepfe, urSets, urKampf, ur, INSEL, PROZENT, stufe, proPunkt, HYBRID, vergeben, fuer, FALSCH, BEUTE, GRENZE, grenze, zweihand, TALENT, KOENIG, MAGIE, punkte, zeit, passt, burgFelder, reise, lande, nimmWaffe, koenigswaffe, mit, beidhaendig, get FELD_KAEMPFE() { return feldKaempfe(); }, LAGER, LIMIT, near, dist, macht, art, name, g, makeItem, itemStats, stats, enemy, schaetze, note, fight, neu, lade, add, lager, getragen, zielplatz, wert, anlegen, vergleich, besser, unnuetz, zerlege, kosten, verstaerke, erobert, minis, burgOffen, waehlbar, sicht, kaempfe, wechselSet, slotOf };
   if (typeof module !== 'undefined') module.exports = E; else root.E = E;
 })(this);
