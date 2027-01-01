@@ -123,7 +123,7 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 .wahlen { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; } .wahlen select { font: 700 16px 'Alegreya Sans', system-ui, sans-serif; color: var(--bo); background: var(--pa); border: 1px solid var(--ln); border-radius: 8px; min-height: 38px; padding: 0 6px; min-width: 0; width: 100%; } .wahlen select.an { border-color: var(--gold); color: var(--gold); }
 .liste { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; padding: 0 16px 14px; display: flex; flex-direction: column; gap: 6px; border-top: 1px solid var(--ln); } .liste > * { flex: none; } .lz { align-items: center; min-height: 34px; } .lz .lk { min-height: 34px; }
 .zeile.inv { min-height: 60px; padding: 6px 10px 6px 4px; } .zeile.inv .lm { flex: none; width: 58px; text-align: center; line-height: 1.05; } .lm b { font-size: 26px; font-weight: 800; } .zeile.inv .lm small { font-weight: 700; font-size: 13px; } .lm .ok { color: var(--ok) !important; } .lm .bad { color: var(--bad) !important; } .zeile.inv > svg { flex: none; } .zeile.inv > span { min-width: 0; } .im { font-size: 13px; color: var(--gold); font-weight: 700; }
-.zeile.fest { position: sticky; top: 0; z-index: 1; background: #2c2535; border-color: var(--gold); }
+.zeile.fest { position: sticky; top: 0; z-index: 3; background: #2c2535; border-color: var(--gold); }
 .inv-kopf .slot .mu { font-size: 12px; } .inv-kopf .slot svg { width: 24px; height: 24px; flex: none; } @media (max-width: 370px) { .inv-kopf .slot { gap: 2px; } }
 .rechts { display: flex; align-items: center; gap: 12px; } .inv-kopf .b.mini { flex: none; width: auto; min-height: 38px; } .inv-kopf .zw { align-items: center; } @media (max-width: 370px) { .inv-kopf h1 { font-size: 26px; } }
 /* Legendäre Kräfte */
@@ -303,7 +303,7 @@ button.wert { width: 100%; min-height: 46px; border: 0; border-bottom: 1px solid
 @media (max-height: 700px) { .rzn { gap: 7px; } .rzn h1 { font-size: 30px; } .rzn .ik { width: 72px !important; height: 72px !important; } .rzk { padding: 7px 6px; } .rzk > svg { width: 34px; height: 34px; } .rzk > b { font-size: 27px; } }
 .amboss .mge { flex-direction: column; gap: 0; line-height: 1; } .amboss .zeile > span { min-width: 0; } .eng > .seg button { flex: 1 1 auto; padding: 0 5px; }
 /* Teil in der Lagerliste lange drücken */
-.zeile.lang { touch-action: pan-y; } .zeile.lang > span { z-index: 1; } .hz { display: block; font-size: 14px; line-height: 1.1; opacity: .8; }
+.zeile.lang { touch-action: pan-y; isolation: isolate; } .zeile.lang > span { z-index: 1; } .hz { display: block; font-size: 14px; line-height: 1.1; opacity: .8; }
 .kmeld { position: fixed; left: 50%; bottom: calc(100px + env(safe-area-inset-bottom)); width: max-content; transform: translateX(-50%); z-index: 40; display: flex; align-items: center; gap: 8px; max-width: 90vw; padding: 9px 16px; border-radius: 8px; background: var(--bo); color: var(--bg); font-weight: 700; pointer-events: none; animation: kmeld 1.6s both; } .kmeld .mge { color: #7a4c00; } .kmeld .mge svg { stroke: #7a4c00; }
 @keyframes kmeld { 0% { opacity: 0; } 8%, 80% { opacity: 1; } 100% { opacity: 0; } }
 @media (max-width: 370px) { .eng > .seg button { font-size: 14px; padding: 0 3px; } .amboss .zeile strong { font-size: 14px; } .amboss .zeile { gap: 5px; padding-right: 6px; } .amboss .mge svg { width: 15px; height: 15px; } }
@@ -322,3 +322,4 @@ button.wert { width: 100%; min-height: 46px; border: 0; border-bottom: 1px solid
 /* Hybrid: beide Elemente am Set, Trainingspuppe mit klarer Einheit */
 .els { display: inline-flex; align-items: center; font-style: normal; } .els svg { flex: none; } .sets:has(button:nth-child(4)) .els.zwei { flex-direction: column; } .sets:has(button:nth-child(4)) .els.zwei svg { width: 13px; height: 13px; } .sets:has(button:nth-child(7)) .els.zwei { flex-direction: row; } .sets:has(button:nth-child(7)) .els.zwei svg { width: 15px; height: 15px; }
 .pf em { font-style: normal; font-size: 14px; color: var(--mu); } .pf span { flex-wrap: wrap; justify-content: center; } .pf span i { display: inline-flex; align-items: center; gap: 4px; font-style: normal; }
+@media (max-height: 700px) { .zeile.fest { position: static; } } /* kleine Bildschirme: die getragene Zeile würde sonst die ganze Liste verdecken */
