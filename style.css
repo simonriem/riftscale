@@ -351,4 +351,4 @@ button.wert { width: 100%; min-height: 46px; border: 0; border-bottom: 1px solid
 /* Gewinn aus den letzten Kämpfen schwebt über die Karte */
 .schwebt { position: fixed; z-index: 30; left: 50%; bottom: 26%; width: max-content; max-width: 88vw; display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 16px; padding: 8px 18px; border-radius: 99px; background: #15121ab8; border: 1px solid #ffffff2e; color: var(--bo); font-family: "Alegreya Sans", sans-serif; font-size: 21px; pointer-events: none; animation: schwebt 3.4s linear both; }
 .schwebt .mge { display: inline-flex; align-items: center; gap: 5px; }
-@keyframes schwebt { 0% { opacity: 0; transform: translate(-50%, 30px); } 10% { opacity: 1; } 65% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -48vh); } }
+@keyframes schwebt { 0% { opacity: 0; transform: translate(-50%, 30px); } 10% { opacity: 1; } 65% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, calc(-24vh + 50%)); } }
