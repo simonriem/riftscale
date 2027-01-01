@@ -1,5 +1,5 @@
 // Hält das ganze Spiel auf dem Gerät. Version und Dateiliste setzt das Bauskript ein.
-const VERSION = 'b3fed4', NAME = 'riftscale-', DATEIEN = {
+const VERSION = '07339d', NAME = 'riftscale-', DATEIEN = {
   "app.css": "sha256-b7wv5uAsv5sobeCyCmQm3nfoWksI1sW91CESFg/M1SU=",
   "app.js": "sha256-Fm1SFAngWitVOPWjOMNcwBbbuYmvlXs1Qce6CmGOKw0=",
   "apple-touch-icon.png": "sha256-tOvjpUrm6Qtz4Pkq9H8f0IOO9xTJlifkpIjMdOlDxCI=",
@@ -20,10 +20,10 @@ const VERSION = 'b3fed4', NAME = 'riftscale-', DATEIEN = {
   "schrift/alegreya-sans-800.woff2": "sha256-Dt3g9VMH2F6Ez81IAPStYwuBH0nd5XmgLEQkQLb+How=",
   "schrift/grenze-gotisch-600.woff2": "sha256-kJmquiJWv+ctNYbcCzV6/39DbDlWRiI0D/mOjoioTQo=",
   "schrift/schrift.css": "sha256-dzRjm3LtipyABNF11oB6QFRAhkzClDIWgH1n0MBQp60=",
-  "style.css": "sha256-enrEdy315YesN7PnzVzhceCu+DO9m1C0FCsd+Q1gPfg=",
+  "style.css": "sha256-W9L7kUI+nVJsOcx6z5bMAKnPzLnn0kGe5FTyNe82Vhg=",
   "ton.js": "sha256-j140dF4Srb7CrHCJHjGORbPsXhfYI3BiBCoXCmgSPBc=",
-  "ui.js": "sha256-tSIKwdXILdi08gG3wnxMVBc2rkaD2/hxXBsJ8D31K/4=",
-  "version.js": "sha256-vGuOU0hB80+RaAvmHedVfBqRaliQ+n6FwfiAv+/chjo="
+  "ui.js": "sha256-qIoITf8hVyP5QtSynoE4Uv1LDfUNQGwLsE23uAQUud8=",
+  "version.js": "sha256-+iPqOurd32LFDdbzgS4x9nmcOzDwAN8BcX8IhQera/g="
 };
 // Jede Datei wird mit ihrer Prüfsumme geladen: Entweder kommt eine neue Version vollständig an oder gar nicht.
 self.addEventListener('install', e => e.waitUntil((async () => {
