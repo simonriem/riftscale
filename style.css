@@ -346,3 +346,9 @@ button.wert { width: 100%; min-height: 46px; border: 0; border-bottom: 1px solid
 /* Weltkarte: Beschreibungen übereinander, nur die gewählte ist sichtbar */
 .tafel { display: grid; } .tafel > div { grid-area: 1 / 1; min-width: 0; display: flex; flex-direction: column; gap: 9px; } .tafel > [aria-hidden] { visibility: hidden; } .tafel:not(.eben) h2 { padding-right: 124px; }
 @media (max-height: 700px) { .tafel > div { gap: 6px; } .tafel:not(.eben) h2 + p { padding-top: 5px; } }
+/* Nach dem Lootfilter: Linie, bis es von selbst weitergeht */
+.selbst { display: block; width: 120px; height: 4px; border-radius: 2px; background: #0d0a12; overflow: hidden; } .selbst i { display: block; height: 100%; background: var(--gold); transform-origin: left; animation: selbst 2s linear both; } @keyframes selbst { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+/* Gewinn aus den letzten Kämpfen schwebt über die Karte */
+.schwebt { position: fixed; z-index: 30; left: 50%; bottom: 26%; width: max-content; max-width: 88vw; display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 16px; padding: 8px 18px; border-radius: 99px; background: #15121ab8; border: 1px solid #ffffff2e; color: var(--bo); font-family: "Alegreya Sans", sans-serif; font-size: 21px; pointer-events: none; animation: schwebt 3.4s linear both; }
+.schwebt .mge { display: inline-flex; align-items: center; gap: 5px; }
+@keyframes schwebt { 0% { opacity: 0; transform: translate(-50%, 30px); } 10% { opacity: 1; } 65% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -48vh); } }

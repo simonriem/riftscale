@@ -209,7 +209,7 @@ ${lauf ? riftZeile() : serie ? `<p class="sz">Autokampf <strong>${serie.nr} von 
   const WEITER = 'Tippe zum Vergleichen', UMDREHEN = 600; // so lange dreht sich die Karte, ein Doppeltipp überspringt sie nicht
   function vBeute() {
     const o = out, it = o.it, k = `<div class="kopf" style="background:${o.k.win ? '#26352a' : '#43262a'}"><div class="zw"><h1 class="${o.k.win ? 'ok' : 'bad'}">${o.werk ? (o.werk === 1 ? 'Hergestellt' : 'Dein Artefakt') : o.k.win ? 'Gewonnen' : 'Verloren'}</h1><strong>${o.erobert ? (o.id === 'burg' ? 'Endboss besiegt' : E.BOSS[o.id] ? `Miniboss ${E.minis(S)} von 3` : 'Feld erobert') : ''}${o.ess ? `<span class="ess" aria-label="${o.ess} ${E.essenz(E.HIER)}">+${o.ess}${wz(E.HIER, 22)}</span>` : ''}</strong></div>${o.erobert && o.id === 'burg' ? `<p class="gold">Beute fällt jetzt bis Macht ${E.grenze(S)}</p>` : o.werk ? '' : pips(o.id)}${o.level ? `<p class="gold"><strong>Level ${o.level} erreicht</strong></p>` : ''}</div>${o.werk ? '' : `<div class="xpk">${xpBalken()}</div>`}`;
-    if (o.auto) return `${k}<div class="mitte" style="align-items:center;justify-content:center;text-align:center">${kachel(it, 76)}<h2>${E.name(it)}</h2><p class="mu">Der Lootfilter hat es zerlegt${o.grund ? `: ${o.grund}` : ''}.</p><p style="font-size:20px"><strong class="gold vorr">${wz('spl', 24)} +${o.auto} Splitter</strong></p></div>${haupt(o.erobert ? { a: 'weiter', i: 'karte', t: 'Weiter' } : { a: 'weiter', i: 'schwert', t: 'Weiter' }, o.erobert ? '' : btn('raus', 'Karte'))}`;
+    if (o.auto) return `${k}<div class="mitte" style="align-items:center;justify-content:center;text-align:center">${kachel(it, 76)}<h2>${E.name(it)}</h2><p class="mu">Der Lootfilter hat es zerlegt${o.grund ? `: ${o.grund}` : ''}.</p><p style="font-size:20px"><strong class="gold vorr">${wz('spl', 24)} +${o.auto} Splitter</strong></p><i class="selbst"><i></i></i></div>${haupt(o.erobert ? { a: 'weiter', i: 'karte', t: 'Weiter' } : { a: 'weiter', i: 'schwert', t: 'Weiter' }, o.erobert ? '' : btn('raus', 'Karte'))}`;
     return `<div class="tippe" data-a="karte" role="button" tabindex="0" aria-label="${o.offen ? 'Vergleichen' : 'Karte aufdecken'}">${k}<div class="buehne r${it.r}"><span class="strahl s${it.r} ${o.offen ? 'los' : ''}" id="strahl"></span><span class="kk ${o.offen ? 'um' : 'faellt'}" id="kk"><span class="seite rueck"><span class="raute">${ic('truhe', 'currentColor', 58)}</span><span class="fr">Neuer Gegenstand</span></span>
 <span class="seite vorn">${teilkarte([it], { s: E.stats(S) })}</span></span></div><p class="tz" id="tipp">${o.offen ? WEITER : 'Tippe zum Aufdecken'}</p>${HAP}</div>${nav({ a: 'karte', i: o.offen ? 'tausch' : 'truhe', t: o.offen ? 'Vergleichen' : 'Aufdecken', hap: 1 })}`;
   }
@@ -608,7 +608,27 @@ ${E.lfElement(S) ? `<h2>Elemente</h2><p class="mu">Tippe an, was zerlegt werden 
   const nachStand = () => (self.RIFT_VERSION ? `<p class="mu version">Version ${self.RIFT_VERSION}</p>` : '');
   function frisch() { out = null; slot = ''; probe = null; serie = null; lauf = null; teil = 0; rolle = 0; nullen = true; sicher = false; welt = 'start'; zurueck = ''; talWahl = null; filt = { el: '', r: '', sort: 'macht' }; filtAuf = false; zuletzt = Date.now(); vorher = ''; }
   const ANS = { puppe: vPuppe, lootfilter: vLootfilter, name: vName, intro: vIntro, hilfe: vHilfe, stand: vStand, um: vUm, rift: vRift, riftende: vRiftende, raid: vRaid, ur: vUr, raidende: vRaidende, hart: vHart, serie: vSerie, kampf: vKampf, karte: vKarte, boss: vBoss, bosskampf: vBosskampf, beute: vBeute, vergleich: vVergleich, probe: vProbe, neu: vNeu, platz: vPlatz, werte: vWerte, meister: vMeister, ausruestung: vAusruestung, schmiede: vSchmiede, wahl: vWahl, wunsch: vWunsch, welt: vWelt, talente: vTalente };
-  function zeige(halte) { app.classList.remove('nacht'); if (V !== vorher) { vorher = V; seit = Date.now(); } const m = app.querySelector('.mitte'), y = halte && m ? m.scrollTop : 0; const l0 = document.getElementById('liste'); if (l0) rolle = l0.scrollTop; if (nullen) { rolle = 0; nullen = false; } app.innerHTML = ANS[V](); const l1 = document.getElementById('liste'); if (l1) l1.scrollTop = rolle; const n = app.querySelector('.mitte'); if (n) { for (const k of ['dicht', 'dichter', 'dichtest']) if (!n.classList.contains('rollt') && n.scrollHeight > n.clientHeight + 1) n.classList.add(k); n.scrollTop = y; } }
+  function zeige(halte) { app.classList.remove('nacht'); clearTimeout(selbstUhr); zaehle(); const neuDa = V !== vorher; if (V !== vorher) { vorher = V; seit = Date.now(); } const m = app.querySelector('.mitte'), y = halte && m ? m.scrollTop : 0; const l0 = document.getElementById('liste'); if (l0) rolle = l0.scrollTop; if (nullen) { rolle = 0; nullen = false; } app.innerHTML = ANS[V](); const l1 = document.getElementById('liste'); if (l1) l1.scrollTop = rolle; const n = app.querySelector('.mitte'); if (n) { for (const k of ['dicht', 'dichter', 'dichtest']) if (!n.classList.contains('rollt') && n.scrollHeight > n.clientHeight + 1) n.classList.add(k); n.scrollTop = y; } if (neuDa) schwebe(); if (V === 'beute' && out.auto) selbstUhr = setTimeout(vonSelbst, SELBST); }
+  // Hat der Lootfilter die Beute zerlegt, geht es ohne Tippen weiter: nach einem Sieg mit dem nächsten Kampf, sonst zur Karte.
+  // Ohne einen einzigen Tipp höchstens so oft wie ein Autokampf, damit das Spiel nicht endlos allein weiterläuft.
+  const SELBST = 2000; let selbstUhr = 0, allein = 0;
+  function vonSelbst() {
+    if (V !== 'beute' || !out.auto || spiel) return; if (document.hidden) { selbstUhr = setTimeout(vonSelbst, SELBST); return; }
+    if (out.erobert) return weiter(); if (!out.k.win || ++allein > Math.max(5, E.serie(S))) { allein = 0; return weiter(true); } weiter();
+  }
+  // Was Kämpfe an Essenzen, Splittern und Kernen gebracht haben, schwebt beim nächsten Besuch der Karte als Pille nach oben
+  const FLUSS = ['kampf', 'bosskampf', 'beute', 'vergleich', 'neu', 'serie', 'riftende', 'raidende'];
+  let bestand = null, gewinn = {};
+  function zaehle() {
+    const jetzt = { spl: S.spl || 0, kern: S.kern || 0, ...S.ess }; if (!bestand || bestand.S !== S) { bestand = { S, v: jetzt }; gewinn = {}; return; }
+    if (lauf || FLUSS.includes(V) || FLUSS.includes(vorher)) for (const k in jetzt) { const d = jetzt[k] - (bestand.v[k] || 0); if (d > 0) gewinn[k] = (gewinn[k] || 0) + d; }
+    bestand.v = jetzt;
+  }
+  function schwebe() {
+    document.querySelector('.schwebt')?.remove(); if (V !== 'karte' && V !== 'welt') return;
+    const L = Object.keys(gewinn).sort((a, b) => (a === 'spl') - (b === 'spl')); if (!L.length) return;
+    const d = document.createElement('div'); d.className = 'schwebt'; d.setAttribute('role', 'status'); d.innerHTML = L.map(k => menge(k, gewinn[k], 24, null, '+')).join(''); gewinn = {}; document.body.appendChild(d); setTimeout(() => d.remove(), 3400);
+  }
 
   // ---- Kampf abspielen ----
   function starte() {
@@ -790,7 +810,7 @@ ${E.lfElement(S) ? `<h2>Elemente</h2><p class="mu">Tippe an, was zerlegt werden 
   const KLANG = { karte: '', ton: '', kampf: '', serie: '', rift: 'portal', raid: 'portal', ur: 'portal', haerten: '', hoch: 'schmiede', umschmieden: '', herstellen: '', umnehmen: 'anlegen', zerlege: 'zerlegen', aufraeumen: 'zerlegen', anlegen: 'anlegen', tausche: 'zerlegen', talent: 'schild' };
   // Ein neues Set ist leer: Ohne Waffe beginnt kein Kampf, stattdessen geht es zur Ausrüstung
   const ohneWaffe = a => ['kampf', 'serie', 'rift'].includes(a) && !S.gear.waffe && Object.values(S.items).some(i => i.s === 'waffe');
-  const tu = t => { const [a, ...p] = t.dataset.a.split(':'); if (ohneWaffe(a)) { serie = null; TON.spiel('tipp'); slot = 'waffe'; nullen = true; V = 'ausruestung'; zeige(); kurzMeldung(`${ic('schwert', 'currentColor', 18)}Lege zuerst eine Waffe an`); return; } const k = a === 'nimm' || a === 'nehmen' ? (p[0].endsWith('z') ? 'zerlegen' : p[0] === 'neu' ? 'anlegen' : 'tipp') : KLANG[a] ?? 'tipp'; if (k) TON.spiel(k); A[a](...p); if (a !== 'kampf' && a !== 'serie' && a !== 'rift' && a !== 'raid' && a !== 'ur') speichern(); };
+  const tu = t => { allein = 0; const [a, ...p] = t.dataset.a.split(':'); if (ohneWaffe(a)) { serie = null; TON.spiel('tipp'); slot = 'waffe'; nullen = true; V = 'ausruestung'; zeige(); kurzMeldung(`${ic('schwert', 'currentColor', 18)}Lege zuerst eine Waffe an`); return; } const k = a === 'nimm' || a === 'nehmen' ? (p[0].endsWith('z') ? 'zerlegen' : p[0] === 'neu' ? 'anlegen' : 'tipp') : KLANG[a] ?? 'tipp'; if (k) TON.spiel(k); A[a](...p); if (a !== 'kampf' && a !== 'serie' && a !== 'rift' && a !== 'raid' && a !== 'ur') speichern(); };
   // Eine Zeile im Lager lange drücken zerlegt das Teil. Geschützte Teile sagen stattdessen, warum es nicht geht.
   function langDruck(t, ev) {
     const i = S.items[t.dataset.lang], set = i ? S.sets.findIndex((g, n) => g && n !== S.set && Object.values(g).includes(i.id)) : -1; if (!i) return;
