@@ -323,3 +323,8 @@ button.wert { width: 100%; min-height: 46px; border: 0; border-bottom: 1px solid
 .els { display: inline-flex; align-items: center; font-style: normal; } .els svg { flex: none; } .sets:has(button:nth-child(4)) .els.zwei { flex-direction: column; } .sets:has(button:nth-child(4)) .els.zwei svg { width: 13px; height: 13px; } .sets:has(button:nth-child(7)) .els.zwei { flex-direction: row; } .sets:has(button:nth-child(7)) .els.zwei svg { width: 15px; height: 15px; }
 .pf em { font-style: normal; font-size: 14px; color: var(--mu); } .pf span { flex-wrap: wrap; justify-content: center; } .pf span i { display: inline-flex; align-items: center; gap: 4px; font-style: normal; }
 @media (max-height: 700px) { .zeile.fest { position: static; } } /* kleine Bildschirme: die getragene Zeile würde sonst die ganze Liste verdecken */
+
+/* Weltkarte: Meer und Glutmeer */
+.karte-kopf.meer { background: radial-gradient(120% 60% at 50% 62%, #256a80, transparent 75%), linear-gradient(#12202f, #143a50 45%, #10293b); } .karte-kopf.glutmeer { background: radial-gradient(110% 55% at 50% 62%, #6a2320, transparent 75%), linear-gradient(#150d14, #33131b 50%, #1a0d14); }
+.meer .mu, .glutmeer .mu { color: #d3dbe0; } .wahlring { animation: wahlring 1.6s ease-in-out infinite alternate; } @keyframes wahlring { from { stroke-opacity: 1; } to { stroke-opacity: .55; } }
+.boot { animation: boot 2.4s ease-in-out infinite alternate; } @keyframes boot { from { transform: translateY(-1px) rotate(-3deg); } to { transform: translateY(1.500px) rotate(3deg); } }
