@@ -344,5 +344,5 @@ button.wert { width: 100%; min-height: 46px; border: 0; border-bottom: 1px solid
 .nav.ruht > div > button { opacity: .35; } .fuss.seiten { grid-template-columns: minmax(0, 1fr) 82px minmax(0, 1fr); align-items: center; padding-top: 8px; padding-bottom: 8px; min-height: 68px; } .fuss.seiten > .b, .fuss.seiten > .setchip { position: static; min-height: 50px !important; width: 100%; justify-content: center; font-size: 17px; padding: 2px 6px; line-height: 1.1; } .seiten .b small { display: block; } .fuss.seiten > .ton { justify-self: end; } .sf { text-align: center; font-size: 15px; }
 @media (max-height: 700px) { .fuss.seiten { min-height: 56px; padding-top: 5px; padding-bottom: 5px; } .fuss.seiten > .b, .fuss.seiten > .setchip { min-height: 44px !important; } .nav .gross { min-height: 54px; } } .tippe .tz { padding-bottom: 24px; }
 /* Weltkarte: Beschreibungen übereinander, nur die gewählte ist sichtbar */
-.tafel { display: grid; } .tafel > div { grid-area: 1 / 1; min-width: 0; display: flex; flex-direction: column; gap: 9px; } .tafel > [aria-hidden] { visibility: hidden; } .tafel h2 { padding-right: 124px; }
-@media (max-height: 700px) { .tafel > div { gap: 6px; } .tafel h2 + p { padding-top: 5px; } }
+.tafel { display: grid; } .tafel > div { grid-area: 1 / 1; min-width: 0; display: flex; flex-direction: column; gap: 9px; } .tafel > [aria-hidden] { visibility: hidden; } .tafel:not(.eben) h2 { padding-right: 124px; }
+@media (max-height: 700px) { .tafel > div { gap: 6px; } .tafel:not(.eben) h2 + p { padding-top: 5px; } }
