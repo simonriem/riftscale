@@ -354,7 +354,7 @@ ${lauf ? riftZeile() : serie ? `<p class="sz">Autokampf <strong>${serie.nr} von 
     return `<div class="szene">${figur(S.ziel)}<div class="oben"><span>${S.ziel === 'burg' ? 'Endboss' : 'Miniboss'}</span><span>Stufe ${b.L}</span></div></div><div class="mitte"><h1>${b.n}</h1><div class="bfs">${bossZeile(TRAITBILD[b.t] || 'stern', 'var(--gold)', 'Merkmal', E.TRAIT[b.t].n, E.TRAIT[b.t].t)}${b.kraft ? bossZeile(b.kraft, EF[b.kraft], 'Fähigkeit', E.KRAFTNAME[b.kraft], E.kraftText(b)) : ''}${b.wut ? bossZeile('krone', 'var(--bad)', 'Wut', 'Unter halbem Leben', wutText(b.kraft)) : ''}${b.atem ? bossZeile('feuer', 'var(--gold)', 'Drache', 'Drachenatem', ATEMTEXT) : ''}</div>${brauch(b)}<div class="kasten">${empfZeile(E.empfohlen(S.ziel))}</div></div>
 ${haupt(KAMPF, btn('v:ausruestung', 'Umrüsten'), btn('v:karte', 'Karte'))}`;
   }
-  const tipp = (e, s) => E.lager(S).find(i => i.s === 'waffe' && (e.t === 'dornen' ? E.art(i).rate < 1 && s.rate > 1 : e.t === 'schild' && E.art(i).rate > 2 && s.rate < 2));
+  const tipp = (e, s) => E.lager(S).filter(i => i.s === 'waffe' && E.macht(i) >= setMacht(S.gear) - 10 && (e.t === 'dornen' ? E.art(i).rate < 1 && s.rate > 1 : e.t === 'schild' && E.art(i).rate > 2 && s.rate < 2)).sort((a, b) => E.macht(b) - E.macht(a))[0]; // viel schwächere Waffen helfen nicht
   function vBosskampf() {
     const o = out, e = o.e;
     if (!spiel) { // nur nach einer Niederlage, ein Sieg führt direkt zur Beute

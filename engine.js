@@ -33,7 +33,7 @@
   // Zwei Sorten: Schutzwerte und Angriffswerte (alles andere, auch die Meisterschaften). Jedes Teil hat höchstens so viele davon.
   const SCHUTZ = ['hp', 'arm', 'ls', 'reg', 'dor', 'sch'], GRENZEN = { angriff: 4, schutz: 2 }, schutzwert = k => SCHUTZ.includes(k);
   // Meisterschaften: das Element mit der höchsten Summe bestimmt die Schadensart des ganzen Charakters, nur diese Summe zählt
-  const ELEMENTE = { feuer: 'Feuer', gift: 'Gift', blutung: 'Blutung', schatten: 'Schatten', blitz: 'Blitz', wasser: 'Wasser', heilig: 'Heilig', pflanze: 'Pflanze' }, ELKEYS = Object.keys(ELEMENTE), MEISTER = { a: 9, b: 15, chance: 0.45 };
+  const ELEMENTE = { feuer: 'Feuer', gift: 'Gift', blutung: 'Blutung', schatten: 'Schatten', blitz: 'Blitz', wasser: 'Wasser', heilig: 'Heilig', pflanze: 'Pflanze' }, ELKEYS = Object.keys(ELEMENTE), MEISTER = { a: 9, b: 15, chance: 0.45, zwei: 0.2 }; // zwei = so oft trägt ein Teil mit mindestens drei Werten eine zweite Meisterschaft
   const FUGE = k => (k === 'blutung' ? 's' : k === 'pflanze' ? 'n' : ''), essenz = k => `${ELEMENTE[k]}${FUGE(k)}essenz`;
   for (const k of ELKEYS) ATTR[k] = { n: ELEMENTE[k] + FUGE(k) + 'meisterschaft', a: MEISTER.a, b: MEISTER.b };
   // Jedes Element hat einen eigenen Effekt. Er wächst mit der eigenen Meisterschaft, also wirken auch Nebenelemente ein wenig.
@@ -266,6 +266,11 @@
       at.push([k, A.a + (A.b - A.a) * r()]);
     }
     if (mst) at[at.length < n ? at.length : at.length - 1] = [el, MEISTER.a + (MEISTER.b - MEISTER.a) * r()];
+    // Zwei Meisterschaften: die zweite ersetzt einen anderen Angriffswert, zur Not einen Schutzwert. Auf der Startinsel, an der Quelle und beim Wunsch gibt es sie nicht.
+    if (mst && at.length >= 3 && (o.el ? !o.el.riss : o.leg) && r() < MEISTER.zwei) {
+      const i = at.findIndex(x => x[0] === el), frei = at.map((x, n) => n).filter(n => n !== i), ang = frei.filter(n => !schutzwert(at[n][0])), paar = o.el ? [o.el.brauch, o.el.hier].filter(k => k !== el) : [];
+      at[pick(r, ang.length ? ang : frei)] = [paar.length && r() < 0.5 ? pick(r, paar) : pick(r, ELKEYS.filter(k => k !== el)), MEISTER.a + (MEISTER.b - MEISTER.a) * r()];
+    }
     // Angriffs- oder Zauberkraft ist unabhängig von der Meisterschaft, bei Waffen zu 70 % die ihrer Schule
     const magisch = o.m ? r() < (s === 'waffe' ? (ARTEN.waffe[a].el === MAGIE ? SCHULTREUE : 1 - SCHULTREUE) : 0.5) : false;
     if (magisch) for (const x of at) if (x[0] === 'kraft') x[0] = 'zauber';
@@ -554,23 +559,24 @@
     if (it.r <= F.r) return 'Seltenheit'; if (lfMacht(S) && F.m >= 0 && macht(it) < setMacht(S, S.gear) - F.m) return 'zu wenig Macht';
     return lfElement(S) && F.el && !(e.length ? e : ['ohne']).some(k => F.el.includes(k)) ? 'falsches Element' : '';
   }
-  function unnuetz(S, it) { if (it.leg || it.um || it.hart || stern(it)) return false; const el = element(itemStats(it)); return !getragen(S).includes(it.id) && !it.lock && Object.values(S.items).filter(o => o.id !== it.id && o.s === it.s && o.a === it.a && (!el || element(itemStats(o)) === el) && guete(o) >= guete(it)).length >= (it.s === 'ring' ? 2 : 1); }
+  const meisterVon = it => it.at.map(x => x[0]).filter(k => ELKEYS.includes(k));
+  function unnuetz(S, it) { if (it.leg || it.um || it.hart || stern(it)) return false; const el = element(itemStats(it)); return !getragen(S).includes(it.id) && !it.lock && Object.values(S.items).filter(o => o.id !== it.id && o.s === it.s && o.a === it.a && (!el || (meisterVon(it).length > 1 ? meisterVon(it).every(k => meisterVon(o).includes(k)) : element(itemStats(o)) === el)) && guete(o) >= guete(it)).length >= (it.s === 'ring' ? 2 : 1); }
   const kosten = it => (it.up < 5 ? KOSTEN[it.up] : null);
   function verstaerke(S, id) { const it = S.items[id], k = kosten(it); if (k == null || S.spl < k) return false; S.spl -= k; it.up++; return true; }
   // Umschmieden: Du wählst einen Wert, der Schmied schlägt zwei andere derselben Sorte für diese Stelle vor, du darfst auch den alten behalten.
   // Jedes Teil hat nur eine solche Stelle, sie darf aber beliebig oft neu geschmiedet werden. it.um = { i: Stelle, n: wie oft, da: Vorschläge }
-  const UM = { ab: 1, kosten: 10, max: 50, meister: 1 / 3 };
+  const UM = { ab: 1, kosten: 10, max: 50, meister: 1 / 3, zweite: 1 / 6 };
   const umKosten = it => Math.min(UM.max, UM.kosten * (1 + (it.um ? it.um.n : 0))), umOffen = S => S.siege.length >= UM.ab;
   function umschmieden(S, id, i, r = rnd) {
     const it = S.items[id]; if (!it || !it.at[i] || !umOffen(S) || it.hart === i + 1 || (it.um && (it.um.da || it.um.i !== i)) || S.spl < umKosten(it)) return false;
-    S.spl -= umKosten(it); const da = [], hat = it.at.map(x => x[0]), art = schutzwert(hat[i]), frei = !art && !it.at.some((x, n) => n !== i && ELKEYS.includes(x[0]));
+    S.spl -= umKosten(it); const da = [], hat = it.at.map(x => x[0]), art = schutzwert(hat[i]), schon = it.at.filter((x, n) => n !== i && ELKEYS.includes(x[0])).length, frei = !art && (!schon || (schon === 1 && it.at.length >= 3)), chance = schon ? UM.zweite : UM.meister; // höchstens zwei Meisterschaften
     const pool = POOL[it.s].flatMap(k => (k === 'kraft' ? ['kraft', 'zauber'] : [k])).filter(k => !hat.includes(k) && schutzwert(k) === art), els = ELKEYS.filter(k => !hat.includes(k));
-    while (da.length < 2) { const P = (frei && r() < UM.meister) || (!pool.length && !art) ? els : pool, k = P.length ? P.splice(Math.floor(r() * P.length), 1)[0] : hat[i]; da.push([k, ATTR[k].a + (ATTR[k].b - ATTR[k].a) * r()]); }
+    while (da.length < 2) { const P = frei && (r() < chance || !pool.length) ? els : pool, k = P.length ? P.splice(Math.floor(r() * P.length), 1)[0] : hat[i]; da.push([k, ATTR[k].a + (ATTR[k].b - ATTR[k].a) * r()]); }
     it.um = { i, n: (it.um ? it.um.n : 0) + 1, da }; return true;
   }
   function umNehmen(S, id, w) { // w = 0 behält den alten Wert, 1 und 2 sind die Vorschläge
     const it = S.items[id]; if (!it || !it.um || !it.um.da) return false; const neu = it.um.da[w - 1]; delete it.um.da;
-    if (neu) { it.at[it.um.i] = neu; const e = it.at.map(x => x[0]).find(k => ELKEYS.includes(k)); if (it.el && !it.n) { if (e) it.el = e; else delete it.el; } } return true;
+    if (neu) { it.at[it.um.i] = neu; const M = meisterVon(it), e = M.includes(it.el) ? it.el : M[0]; if (it.el && !it.n) { if (e) it.el = e; else delete it.el; } } return true;
   }
   const erobert = S => S.done.length - 1;
   const minis = S => ['m1', 'm2', 'm3'].filter(m => S.done.includes(m)).length;
