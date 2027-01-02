@@ -233,7 +233,7 @@ button.glimm { animation: glimm .3s ease-out; } .nav button.glimm { animation-na
 /* Raid und Härten (30.12.) */
 .rtab { flex: 0 1 200px; } .gest { min-height: 62px; border-width: 2px; padding: 6px 6px 6px 8px; } .gest strong { font-size: 20px; } .gb2 { flex: none !important; width: 44px; height: 44px; border-radius: 8px; display: flex; align-items: center; justify-content: center; }
 .b.setk { flex: none; min-width: 76px; min-height: 48px; padding: 2px 8px; } .setk small { font-size: 12px; } .setk span { display: inline-flex; align-items: center; gap: 3px; } .setk b { font-size: 20px; } .b.setk.falsch { border-color: var(--bad); }
-.rm .zut { justify-content: space-between; gap: 6px; font-size: 14px; margin: 0; } .rm .zut b { font-size: 17px; } .kerne { display: inline-flex; align-items: center; gap: 5px; color: #c9a6ff; }
+.rm .zut { justify-content: space-between; gap: 6px; font-size: 14px; margin: 0; } .rm .zut b { font-size: 17px; } .kerne { display: inline-flex; align-items: baseline; gap: 5px; color: #c9a6ff; } .kerne > * { align-self: center; } .fertig { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 8px; }
 .rm .zut span { white-space: nowrap; }
 
 /* Urdrache */
