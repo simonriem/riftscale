@@ -33,7 +33,7 @@
   // Zwei Sorten: Schutzwerte und Angriffswerte (alles andere, auch die Meisterschaften). Jedes Teil hat höchstens so viele davon.
   const SCHUTZ = ['hp', 'arm', 'ls', 'reg', 'dor', 'sch'], GRENZEN = { angriff: 4, schutz: 2 }, schutzwert = k => SCHUTZ.includes(k);
   // Meisterschaften: das Element mit der höchsten Summe bestimmt die Schadensart des ganzen Charakters, nur diese Summe zählt
-  const ELEMENTE = { feuer: 'Feuer', gift: 'Gift', blutung: 'Blutung', schatten: 'Schatten', blitz: 'Blitz', wasser: 'Wasser', heilig: 'Heilig', pflanze: 'Pflanze' }, ELKEYS = Object.keys(ELEMENTE), MEISTER = { a: 9, b: 15, chance: 0.45, zwei: 0.2 }; // zwei = so oft trägt ein Teil mit mindestens drei Werten eine zweite Meisterschaft
+  const ELEMENTE = { feuer: 'Feuer', gift: 'Gift', blutung: 'Blutung', schatten: 'Schatten', blitz: 'Blitz', wasser: 'Wasser', heilig: 'Heilig', pflanze: 'Pflanze' }, ELKEYS = Object.keys(ELEMENTE), MEISTER = { a: 9, b: 15, chance: 0.45 };
   const FUGE = k => (k === 'blutung' ? 's' : k === 'pflanze' ? 'n' : ''), essenz = k => `${ELEMENTE[k]}${FUGE(k)}essenz`;
   for (const k of ELKEYS) ATTR[k] = { n: ELEMENTE[k] + FUGE(k) + 'meisterschaft', a: MEISTER.a, b: MEISTER.b };
   // Jedes Element hat einen eigenen Effekt. Er wächst mit der eigenen Meisterschaft, also wirken auch Nebenelemente ein wenig.
@@ -266,10 +266,11 @@
       at.push([k, A.a + (A.b - A.a) * r()]);
     }
     if (mst) at[at.length < n ? at.length : at.length - 1] = [el, MEISTER.a + (MEISTER.b - MEISTER.a) * r()];
-    // Zwei Meisterschaften: die zweite ersetzt einen anderen Angriffswert, zur Not einen Schutzwert. Auf der Startinsel, an der Quelle und beim Wunsch gibt es sie nicht.
-    if (mst && at.length >= 3 && (o.el ? !o.el.riss : o.leg) && r() < MEISTER.zwei) {
-      const i = at.findIndex(x => x[0] === el), frei = at.map((x, n) => n).filter(n => n !== i), ang = frei.filter(n => !schutzwert(at[n][0])), paar = o.el ? [o.el.brauch, o.el.hier].filter(k => k !== el) : [];
-      at[pick(r, ang.length ? ang : frei)] = [paar.length && r() < 0.5 ? pick(r, paar) : pick(r, ELKEYS.filter(k => k !== el)), MEISTER.a + (MEISTER.b - MEISTER.a) * r()];
+    // Zwei Meisterschaften: die zweite ersetzt einen anderen Angriffswert und ist so wahrscheinlich wie jeder andere, der dort stehen könnte. Auf der Startinsel, an der Quelle und beim Wunsch gibt es sie nicht.
+    const ang = at.map((x, n) => n).filter(n => at[n][0] !== el && !schutzwert(at[n][0]));
+    if (mst && (o.el ? !o.el.riss : o.leg) && r() < ang.length / (POOL[s].filter(k => !schutzwert(k)).length + 1)) {
+      const paar = o.el ? [o.el.brauch, o.el.hier].filter(k => k !== el) : [];
+      at[pick(r, ang)] = [paar.length && r() < 0.5 ? pick(r, paar) : pick(r, ELKEYS.filter(k => k !== el)), MEISTER.a + (MEISTER.b - MEISTER.a) * r()];
     }
     // Angriffs- oder Zauberkraft ist unabhängig von der Meisterschaft, bei Waffen zu 70 % die ihrer Schule
     const magisch = o.m ? r() < (s === 'waffe' ? (ARTEN.waffe[a].el === MAGIE ? SCHULTREUE : 1 - SCHULTREUE) : 0.5) : false;
@@ -290,8 +291,9 @@
   }
   const beidhaendig = (S, G) => !!(S.items[G.waffe] && zweihand(S.items[G.waffe]));
   // Talente: drei Zweige, von oben nach unten. Jeder Punkt gibt dazu 4 % Schaden und Leben.
+  const WUCHT = { je: 4, mal: 1.5, s: 0.01, max: 0.15 }; // Magie, Stufe 3 und 6: jeder vierte Treffer stärker, Schaden steigt im Lauf des Kampfes
   const TALENT = {
-    magie: { n: 'Magie', i: 'blitz', k: ['+10 % Schaden', '+15 % Meister\u00adschaft', 'Erster Treffer x3', '+30 % Krit-Multi', 'Effekte doppelt', 'Starker Beginn'], t: ['10 % mehr Schaden mit Feuer, Blitz, Wasser und Heilig', 'Deine Meisterschaft zählt 15 % mehr', 'Der erste Treffer zählt dreifach', '30 % mehr Krit-Multiplikator', 'Deine Element-Effekte sind doppelt so stark', '20 % mehr Schaden in den ersten 10 Sekunden'] },
+    magie: { n: 'Magie', i: 'blitz', k: ['+10 % Schaden', '+15 % Meister\u00adschaft', '4. Treffer stärker', '+30 % Krit-Multi', 'Effekte doppelt', 'Immer stärker'], t: ['10 % mehr Schaden mit Feuer, Blitz, Wasser und Heilig', 'Deine Meisterschaft zählt 15 % mehr', 'Jeder vierte Treffer macht 50 % mehr Schaden', '30 % mehr Krit-Multiplikator', 'Deine Element-Effekte sind doppelt so stark', 'Dein Schaden steigt im Kampf jede Sekunde um 1 %, höchstens um 15 %'] },
     angriff: { n: 'Angriff', i: 'schwert', k: ['+10 % Schaden', '+8 % Tempo', '2 Platten je Treffer', 'Krit macht schneller', 'Starkes Ende', 'Doppelter Krit'], t: ['10 % mehr Schaden mit Blutung, Gift, Schatten und Pflanze', '8 % mehr Angriffstempo', 'Jeder Treffer zerstört zwei Rüstungsplatten statt einer', 'Krits verkürzen den nächsten Schlag um 30 %', '20 % mehr Schaden gegen Gegner unter halbem Leben', 'Nach einem Krit ist auch der nächste Treffer kritisch, höchstens alle 5 Sekunden'] },
     leben: { n: 'Überleben', i: 'neben', k: ['+10 % Leben', '+25 % Schutz\u00adwerte', '1. Schlag verfehlt', 'Heilung doppelt', '+3 Sek. bei Bossen', 'Einmal überleben'], t: ['10 % mehr Leben', 'Regeneration, Dornen und Schutzschild wirken 25 % stärker', 'Der erste Schlag des Gegners verfehlt dich', 'Jede Heilung wirkt unter halbem Leben doppelt', '3 Sekunden mehr Zeit bei Bossen', 'Der erste tödliche Treffer lässt dich mit 1 Leben stehen'] }
   };
@@ -367,12 +369,15 @@
         + (N * kd - s.dorn) / TAKT + K.ranke / 100 * N * h + (K.weltenbaum ? N * kd : 0) + K.wurzel / 5 + K.strafe * h * voll + (voll ? K.vergelt / 7 : 0),
       R: (F.gift + K.natter) * h + K.sporen, einmal: K.phiole, mal: (K.vulkanherz ? ARTE.vulkan : 1) * (K.pestkelch ? ARTE.pest : 1) * (K.fessel ? 1.1 : 1) * (K.lichtkern ? 1 + ARTE.licht * 0.7 : 1), warte: K.vulkanherz ? 1.5 : K.pestkelch ? 1.5 : 0, f: 1 + K.reisser / 100, rest: 0.7 + 0.3 / (1 + K.henker / 100), ruhe: (1 - F.wasser) * (1 - K.frost / 100) * (1 - K.laehm / 6) * (K.donner || K.wurzel ? 0.9 : 1) };
   }
+  // Normale Gegner auf den Elementinseln halten mit steigender Stufe mehr aus, damit sie nicht mit einem Treffer fallen. Gerüstete dauern ohnehin länger.
+  const FELDHP = { von: 1.3, bis: 2.4, L0: 10, L1: 70 };
+  const feldHp = (L, t) => { const f = FELDHP.von + (FELDHP.bis - FELDHP.von) * Math.max(0, Math.min(1, (L - FELDHP.L0) / (FELDHP.L1 - FELDHP.L0))); return t === 'schild' ? 1 : t === 'tor' ? 1.6 * (1 + (f - 1) / 2) : f; };
   function enemy(id, r) {
     // Bosse lassen weniger nach als normale Gegner, weil legendäre Kräfte dazukommen
     const ab = HIER ? Math.max(0, TILE[id].L - 10) : 0, K = HIER ? 1.35 * Math.pow(BOSS[id] ? 0.9985 : 0.996, ab) : 1, KD = HIER ? 1.05 * Math.pow(BOSS[id] ? 0.993 : 0.99, ab) : 1;
     if (BOSS[id]) { const b = BOSS[id], k = eg(b.L), H = HART_BOSS, hart = b.klein || b.wut, el = H.el[b.kraft] || 1, XH = hart ? zwischen(b.klein ? H.mhp : H.hp, b.L) : 1, XD = hart ? zwischen(b.klein ? H.mdps : H.dps, b.L) * (b.klein ? (1 + el) / 2 : el) : 1; return { id, boss: 1, klein: b.klein, wut: b.wut, lim: hart ? H.zeit : 0, n: b.n, L: b.L, t: b.t, dorn: b.dorn, brauch: b.brauch, kraft: b.kraft, atem: b.atem, hp: XH * 95 * k * K * b.hp * (b.t === 'tor' ? 1.6 : 1), dps: XD * 7.5 * k * KD * b.dps * (b.t === 'tor' ? 0.4 : 1) }; }
     const L = TILE[id].L, k = eg(L), t = L < 4 ? null : pick(r, Object.keys(TRAIT));
-    return { id, n: pick(r, HIER ? INSEL[HIER].feinde : NAMEN), L, t, hp: 95 * k * K * 0.65 * (t === 'tor' ? 1.6 : 1), dps: 7.5 * k * KD * (L < 2 ? 0.9 : 1.55) * (t === 'tor' ? 0.4 : 1) };
+    return { id, n: pick(r, HIER ? INSEL[HIER].feinde : NAMEN), L, t, hp: 95 * k * K * 0.65 * (HIER ? feldHp(L, t) : t === 'tor' ? 1.6 : 1), dps: 7.5 * k * KD * (L < 2 ? 0.9 : 1.55) * (t === 'tor' ? 0.4 : 1) };
   }
   const dornen = e => (e.t === 'dornen' ? 0.81 * eg(e.L) * (e.dorn || 1) : 0), PLATTEN = { boss: 8, feld: 5 }, // Platten der Rüstung: Bosse und normale Gegner
     platten = e => (e.t !== 'schild' ? 0 : e.boss ? PLATTEN.boss : PLATTEN.feld);
@@ -383,12 +388,12 @@
   function schaetze(s, e) {
     s = fuer(s, e);
     const M = s.tal.magie, A = s.tal.angriff;
-    let dps = s.avg * s.rate * passt(e, s) * (M > 5 ? 1.1 : 1) * (A > 3 ? 1 + 0.3 * krit(s) / 100 : 1) * (A > 4 ? 1.1 : 1) * (e.kraft === 'blitz' ? 0.75 : e.kraft === 'wasser' ? 0.86 : e.kraft === 'pflanze' ? 1 - Math.min(0.3, 0.2 / s.rate) : 1); const X = zusatz(s), K = s.leg || LNULL, pa = passt(e, s), roh = dps * X.blitz; dps = roh;
+    let dps = s.avg * s.rate * passt(e, s) * (M > 2 ? 1 + (WUCHT.mal - 1) / WUCHT.je : 1) * (M > 5 ? 1.08 : 1) * (A > 3 ? 1 + 0.3 * krit(s) / 100 : 1) * (A > 4 ? 1.1 : 1) * (e.kraft === 'blitz' ? 0.75 : e.kraft === 'wasser' ? 0.86 : e.kraft === 'pflanze' ? 1 - Math.min(0.3, 0.2 / s.rate) : 1); const X = zusatz(s), K = s.leg || LNULL, pa = passt(e, s), roh = dps * X.blitz; dps = roh;
     if (K.blutdurst) dps *= 1 + Math.min(0.6, s.rate * 0.35); X.f *= X.mal;
     dps = (dps + (X.D + s.dorn / TAKT) * pa) * X.f; const R = X.R * pa * X.f, EH = Math.max(1, e.hp * (e.kraft === 'heilig' ? 1.15 : 1) * X.rest - X.einmal * pa * X.f);
     if (e.t === 'regen') dps -= e.hp * 0.012; if (e.kraft === 'schatten') dps -= e.hp * 0.01 / TAKT;
     const T0 = R > 0 ? (-dps + Math.sqrt(dps * dps + 2 * R * EH)) / R : dps <= 0 ? 999 : EH / dps;
-    const T = T0 >= 999 ? 999 : Math.max(0.5, T0 + X.warte + Math.ceil(platten(e) / (A > 2 ? 2 : 1)) / s.rate - (M > 2 ? 2 / s.rate * pa : 0));
+    const T = T0 >= 999 ? 999 : Math.max(0.5, T0 + X.warte + Math.ceil(platten(e) / (A > 2 ? 2 : 1)) / s.rate);
     const hm = s.tal.leben > 3 ? 1.4 : 1; // Heilung zählt unter halbem Leben doppelt
     let inc = e.dps * (e.t === 'hart' ? 1.25 : 1) * schutz(e, s) * (e.kraft === 'feuer' ? 1.3 : e.kraft === 'blutung' ? 1.4 : e.kraft === 'gift' ? 1 + 0.04 * Math.min(T, 40) / TAKT / 2 : 1) * X.ruhe - (heilt(s) * hm + s.eff.heilig) * roh - (K.gezeiten + K.gletscher) / 5 - K.gebet / 4;
     inc += dornen(e) * s.rate - s.reg * hm + (e.atem ? s.hp * ATEM.teil / ATEM.alle : 0);
@@ -448,7 +453,7 @@
         if (crit && A > 5 && t - serie >= 5) { sicher = true; serie = t; }
         t1 += 1 / s.rate / (K && K.blutdurst ? Math.min(2, 1 + ARTE.durst * nr) : 1) * (crit && A > 3 ? 0.7 : 1);
         let d = s.hit * (0.92 + 0.16 * r()) * (crit ? 1 + s.cd / 100 : 1) * f, aus = e.kraft === 'blitz' && nr % stark() === 0;
-        if (M > 2 && nr === 1) d *= 3; if (M > 5 && t < 10) d *= 1.2; if (A > 4 && eh < e.hp / 2) d *= 1.2;
+        if (M > 2 && (landet + 1) % WUCHT.je === 0) d *= WUCHT.mal; if (M > 5) d *= 1 + Math.min(WUCHT.max, WUCHT.s * t); if (A > 4 && eh < e.hp / 2) d *= 1.2;
         let ex = 0, ruf = '', platte = 0;
         if (shield > 0) { platte = Math.min(shield, A > 2 ? 2 : 1); shield -= platte; d = 0; aus = false; } else if (e.kraft === 'pflanze' && t >= borke) { borke += stark(); d = 0; aus = 'rinde'; } else if (aus) d = 0;
         else if (K) { // Zusatzschaden legendärer Kräfte bei diesem Treffer
@@ -560,18 +565,18 @@
     return lfElement(S) && F.el && !(e.length ? e : ['ohne']).some(k => F.el.includes(k)) ? 'falsches Element' : '';
   }
   const meisterVon = it => it.at.map(x => x[0]).filter(k => ELKEYS.includes(k));
-  function unnuetz(S, it) { if (it.leg || it.um || it.hart || stern(it)) return false; const el = element(itemStats(it)); return !getragen(S).includes(it.id) && !it.lock && Object.values(S.items).filter(o => o.id !== it.id && o.s === it.s && o.a === it.a && (!el || (meisterVon(it).length > 1 ? meisterVon(it).every(k => meisterVon(o).includes(k)) : element(itemStats(o)) === el)) && guete(o) >= guete(it)).length >= (it.s === 'ring' ? 2 : 1); }
+  function unnuetz(S, it) { if (it.leg || it.um || it.hart || stern(it)) return false; const el = element(itemStats(it)); return !getragen(S).includes(it.id) && !it.lock && Object.values(S.items).filter(o => o.id !== it.id && o.s === it.s && o.a === it.a && (!el || (S.tal.hybrid && meisterVon(it).length > 1 ? meisterVon(it).every(k => meisterVon(o).includes(k)) : element(itemStats(o)) === el)) && guete(o) >= guete(it)).length >= (it.s === 'ring' ? 2 : 1); }
   const kosten = it => (it.up < 5 ? KOSTEN[it.up] : null);
   function verstaerke(S, id) { const it = S.items[id], k = kosten(it); if (k == null || S.spl < k) return false; S.spl -= k; it.up++; return true; }
   // Umschmieden: Du wählst einen Wert, der Schmied schlägt zwei andere derselben Sorte für diese Stelle vor, du darfst auch den alten behalten.
   // Jedes Teil hat nur eine solche Stelle, sie darf aber beliebig oft neu geschmiedet werden. it.um = { i: Stelle, n: wie oft, da: Vorschläge }
-  const UM = { ab: 1, kosten: 10, max: 50, meister: 1 / 3, zweite: 1 / 6 };
+  const UM = { ab: 1, kosten: 10, max: 50, meister: 1 / 3 };
   const umKosten = it => Math.min(UM.max, UM.kosten * (1 + (it.um ? it.um.n : 0))), umOffen = S => S.siege.length >= UM.ab;
   function umschmieden(S, id, i, r = rnd) {
     const it = S.items[id]; if (!it || !it.at[i] || !umOffen(S) || it.hart === i + 1 || (it.um && (it.um.da || it.um.i !== i)) || S.spl < umKosten(it)) return false;
-    S.spl -= umKosten(it); const da = [], hat = it.at.map(x => x[0]), art = schutzwert(hat[i]), schon = it.at.filter((x, n) => n !== i && ELKEYS.includes(x[0])).length, frei = !art && (!schon || (schon === 1 && it.at.length >= 3)), chance = schon ? UM.zweite : UM.meister; // höchstens zwei Meisterschaften
+    S.spl -= umKosten(it); const da = [], hat = it.at.map(x => x[0]), art = schutzwert(hat[i]), schon = it.at.filter((x, n) => n !== i && ELKEYS.includes(x[0])).length, frei = !art && schon < 2; // höchstens zwei Meisterschaften
     const pool = POOL[it.s].flatMap(k => (k === 'kraft' ? ['kraft', 'zauber'] : [k])).filter(k => !hat.includes(k) && schutzwert(k) === art), els = ELKEYS.filter(k => !hat.includes(k));
-    while (da.length < 2) { const P = frei && (r() < chance || !pool.length) ? els : pool, k = P.length ? P.splice(Math.floor(r() * P.length), 1)[0] : hat[i]; da.push([k, ATTR[k].a + (ATTR[k].b - ATTR[k].a) * r()]); }
+    while (da.length < 2) { const P = frei && (r() < UM.meister || !pool.length) ? els : pool, k = P.length ? P.splice(Math.floor(r() * P.length), 1)[0] : hat[i]; da.push([k, ATTR[k].a + (ATTR[k].b - ATTR[k].a) * r()]); }
     it.um = { i, n: (it.um ? it.um.n : 0) + 1, da }; return true;
   }
   function umNehmen(S, id, w) { // w = 0 behält den alten Wert, 1 und 2 sind die Vorschläge
