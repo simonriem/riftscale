@@ -762,10 +762,10 @@
     return { kaempfe, win, rest: Math.max(0, rest), phasen: bosse.length, zeit: zeitMax, raid: 1 };
   }); }
   const raidKampf = (S, r) => ({ ...phasen(S, raidL(S.raid.stufe), [0, 1, 2].map(i => raidBoss(S, i)), raidSets(S), RAID.zeit, r), stufe: S.raid.stufe });
-  // Der Schlüssel ist erst beim Sieg verbraucht. Danach suchst du dir ein Artefakt aus (S.beutewahl), und der Wandler nimmt neue Gestalten an.
+  // Der Schlüssel ist erst beim Sieg verbraucht. Danach wartet ein zufälliges Artefakt (S.artewahl.k); ohne k darfst du wählen: beim Urdrachen und in alten Spielständen, und der Wandler nimmt neue Gestalten an.
   function raid(S, r = rnd) {
     const R = raidStand(S, r); if (S.artewahl || !raidBereit(S)) return null; const l = raidKampf(S, r); S.kampf++; segenAb(S); if (!l.win) { S.nieder++; return l; }
-    const P = raidPreis(R.stufe); S.kern -= P.kerne; for (const p of R.drei) S.ess[p.el] -= P.ess; S.artewahl = { L: raidMacht(R.stufe) }; R.siege++;
+    const P = raidPreis(R.stufe); S.kern -= P.kerne; for (const p of R.drei) S.ess[p.el] -= P.ess; S.artewahl = { L: raidMacht(R.stufe), k: pick(r, ROTKEYS) }; R.siege++;
     erfahre(S, raidL(R.stufe), XP.rift, l); if (R.stufe === R.max) { R.max++; R.stufe++; l.neu = 1; } R.drei = gestalten(S, r); R.sets = [null, null, null]; return l;
   }
   // ---- Der Urdrache: Acht Schuppen rufen ihn. Er hat acht Köpfe, jeder fällt mit einem anderen Element. ----
@@ -779,7 +779,7 @@
     if (!S.ur) { S.artewahl = { L: UR.macht }; l.neu = 1; } S.ur = (S.ur || 0) + 1; erfahre(S, UR.L, XP.rift, l); return l;
   }
   function nimmArtefakt(S, k, r = rnd) {
-    if (!S.artewahl || !ROTKEYS.includes(k)) return null; const it = add(S, meistern(S, makeItem(r, S.artewahl.L, { r: 4, leg: k, m: true }), r)); delete S.artewahl; platzmachen(S, [it.id]); return it;
+    if (S.artewahl && S.artewahl.k) k = S.artewahl.k; if (!S.artewahl || !ROTKEYS.includes(k)) return null; const it = add(S, meistern(S, makeItem(r, S.artewahl.L, { r: 4, leg: k, m: true }), r)); delete S.artewahl; platzmachen(S, [it.id]); return it;
   }
   // Härten: ein Wert deiner Wahl wird zum Meisterwert, je Teil einmal. it.hart = Stelle + 1
   const HART = { kerne: 30 }, hartOffen = S => S.siege.length >= STERN.ab, hartWert = k => ATTR[k].b * STERN.mal;
