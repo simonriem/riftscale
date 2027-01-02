@@ -293,7 +293,7 @@ ${lauf ? riftZeile() : serie ? `<p class="sz">Autokampf <strong>${serie.nr} von 
 <div class="unten ${marken ? 'mitmarken' : ''}">${marken ? `<div class="marken">${marken}</div>` : ''}<div class="tafel eben"><div>${text(S.ziel)}</div>${[...alle].map(x => `<div aria-hidden="true">${x.replace(/data-a=/g, 'data-x=')}</div>`).join('')}</div></div>${haupt(b && !fertig ? { a: 'v:boss', i: S.ziel === 'burg' ? 'krone' : 'mini', t: 'Boss', aus: !kannst } : { ...KAMPF, aus: !kannst }, amSchrein && !auto ? btn('v:wunsch', 'Wunsch') : auto ? btn('serie', `Auto<small>${auto}-mal</small>`) : '', setChip())}`;
   }
   // Welches Element ein Boss verlangt und ob du es gerade hast
-  const brauch = (b, s = E.stats(S)) => (!b.brauch ? '' : `<p class="wechsel">${ic(b.brauch, EF[b.brauch], 22)}<span>Braucht <strong style="color:${EF[b.brauch]}">${E.ELEMENTE[b.brauch]}</strong>. ${E.fuer(s, b).el === b.brauch ? '<span class="ok">Dein Element passt.</span>' : `<span class="bad">Dein Schaden ist ${elNamen(s)}: ${Math.round(100 - E.FALSCH * 100)} % weniger.</span>`}</span></p>`);
+  const brauch = (b, s = E.stats(S)) => (!b.brauch ? '' : `<p class="wechsel einz">${ic(b.brauch, EF[b.brauch], 22)}<span>Braucht <strong style="color:${EF[b.brauch]}">${E.ELEMENTE[b.brauch]}</strong></span>${E.fuer(s, b).el === b.brauch ? '<span class="passt ok">Dein Set passt</span>' : `<span class="passt bad" role="img" aria-label="Dein Schaden ist ${elNamen(s, 'ohne Element')}: ${Math.round(100 - E.FALSCH * 100)} % weniger">${elBilder(s, 20)}−${Math.round(100 - E.FALSCH * 100)} % Schaden</span>`}</p>`);
   // ---- Rifts ----
   const waechter = (l, g) => { const e = l.raid ? out.e : l.kaempfe[l.kaempfe.length - 1].e; return figur('burg', g, l.raid ? e.kraft : l.el, !l.ur && e.t, !!l.ur); };
   const riftZeile = () => `<p class="sz">Kampf <strong>${lauf.i + 1} von ${E.RIFT.kaempfe}</strong><span id="uhr">Noch ${Math.ceil(out.uhr)} Sekunden</span></p><i class="wb zb"><i id="zb" style="width:${out.uhr / E.RIFT.zeit * 100}%"></i></i>`;
@@ -307,9 +307,9 @@ ${lauf ? riftZeile() : serie ? `<p class="sz">Autokampf <strong>${serie.nr} von 
   function vRift() {
     if (!E.riftOffen(S)) { V = 'karte'; return vKarte(); }
     const R = E.riftStand(S), P = R.portale[R.wahl], b = E.riftBoss(S), B = E.riftBeute(S), pf = (n, t, l) => `<button type="button" class="b" data-a="stufe:${n}" aria-label="${l}" ${n < 1 || n > R.max ? 'disabled' : ''}>${t}</button>`; E.riftBlick(b.L); const s = E.stats(S), br = brauch(b, s); E.riftBlick(null);
-    return `<div class="kopf rk"><div class="zw">${riftTabs() || '<h1>Rifts</h1>'}<span class="mu nb">Höchste Stufe <strong>${R.max}</strong></span></div><p class="mu">${E.RIFT.kaempfe} Kämpfe und ein Wächter in ${E.RIFT.zeit} Sekunden. Dein Leben nimmst du von Kampf zu Kampf mit.</p></div><div class="mitte eng rm"><div class="portale">${R.portale.map((p, i) => { const q = E.INSEL[p.el].brauch; return `<button type="button" class="portal ${R.wahl === i ? 'an' : ''}" style="--e:${EF[p.el]}" data-a="portal:${i}" aria-pressed="${R.wahl === i}">${portalbild(p.el)}<strong style="color:${EF[p.el]}">${E.ELEMENTE[p.el]}</strong><span>Braucht <b style="color:${EF[q]}">${E.ELEMENTE[q]}</b></span><small>${E.TRAIT[p.t].n}</small></button>`; }).join('')}</div>
+    return `<div class="kopf rk"><div class="zw">${riftTabs() || '<h1>Rifts</h1>'}<span class="mu nb">Höchste Stufe <strong>${R.max}</strong></span></div><p class="mu">${E.RIFT.kaempfe} Kämpfe und ein Wächter in ${E.RIFT.zeit} Sekunden. Leben und Schild füllen sich dazwischen nicht auf.</p></div><div class="mitte eng rm"><div class="portale">${R.portale.map((p, i) => { const q = E.INSEL[p.el].brauch; return `<button type="button" class="portal ${R.wahl === i ? 'an' : ''}" style="--e:${EF[p.el]}" data-a="portal:${i}" aria-pressed="${R.wahl === i}">${portalbild(p.el)}<strong style="color:${EF[p.el]}">${E.ELEMENTE[p.el]}</strong><span>Braucht <b style="color:${EF[q]}">${E.ELEMENTE[q]}</b></span><small>${E.TRAIT[p.t].n}</small></button>`; }).join('')}</div>
 <div class="blatt stufe">${pf(R.stufe - 1, '‹', 'Eine Stufe tiefer')}<span><small class="mu">Stufe</small><b>${R.stufe}</b></span>${pf(R.stufe + 1, '›', 'Eine Stufe höher')}</div>
-<div class="kasten">${br}<div class="mu messung-info">${E.TRAIT[P.t].t}</div></div><div class="kasten">${empfZeile(E.riftEmpfohlen(R.stufe))}<div class="zw"><span>Beute</span><strong>${E.RIFT.teile} Teile, Macht ${B.min < B.max ? `${B.min} bis ` : ''}${B.max}</strong></div><div class="zw"><span>Riftkerne</span><strong>${menge('kern', E.riftKerne(R.stufe), 20)}, du hast ${S.kern}</strong></div></div>${setSeg()}</div>${haupt({ a: 'rift', i: 'portal', t: 'Betreten' }, '', btn('v:karte', 'Karte'))}`;
+<div class="kasten">${br}<div class="mu messung-info">${E.TRAIT[P.t].t}</div></div><div class="kasten">${empfZeile(E.riftEmpfohlen(R.stufe))}</div><div class="kasten lohn"><span role="img" aria-label="Beute: ${E.RIFT.teile} Teile, Macht ${B.min < B.max ? `${B.min} bis ` : ''}${B.max}">${ic('truhe', 'var(--gold)', 26)}<b>${E.RIFT.teile}</b><small>Macht ${B.min < B.max ? `${B.min} bis ` : ''}${B.max}</small></span>${menge('kern', E.riftKerne(R.stufe), 26)}</div>${setSeg()}</div>${haupt({ a: 'rift', i: 'portal', t: 'Betreten' }, '', btn('v:karte', 'Karte'))}`;
   }
   const riftTabs = () => (E.raidOffen(S) ? `<div class="seg rtab">${[['rift', 'Rifts'], ['raid', 'Raid']].map(([v, n]) => `<button type="button" class="${V === v ? 'an' : ''}" data-a="v:${v}">${n}</button>`).join('')}</div>` : '');
   // ---- Raid ----
@@ -432,7 +432,7 @@ ${leiste}<div class="liste" id="liste">${BED.filterKnopf ? '' : `<div class="zw 
       arm: ['Verteidigung', 'Macht jeden Schlag schwächer', 'Rechts steht, wie viel schwächer dich Gegner dieser Insel treffen. Jeder weitere Punkt bringt etwas weniger als der davor, und auf späteren Inseln brauchst du mehr.'],
       ls: ['', 'Ein Teil deines Schadens heilt dich', 'Höchstens 10 %. Je mehr Schaden du machst, desto mehr heilst du.'],
       reg: ['Regeneration', 'Leben pro Sekunde', 'Hilft am meisten in langen Kämpfen.'],
-      sch: ['Schutzschild', 'Fängt zu Beginn jedes Kampfes Schaden ab', 'Hilft am meisten in kurzen Kämpfen. Hält auch Drachenatem ab.'],
+      sch: ['Schutzschild', 'Fängt zu Beginn jedes Kampfes Schaden ab, im Rift nur einmal', 'Hilft am meisten in kurzen Kämpfen. Hält auch Drachenatem ab.'],
       dor: ['Dornen', 'Schaden, wenn dich ein Schlag trifft', 'Sie wachsen mit deinem Schaden. Solange der Gegner Rüstungsplatten hat, wirken sie nicht.']
     };
     for (const k of M) D[k] = ['', 'Mehr Schaden und ein stärkerer Effekt', `Dein höchstes Element bestimmt, welchen Schaden du machst, und seine Meisterschaft hebt den ganzen Schaden. Dazu kommt der Effekt: ${E.EFFTEXT[k](s.eff[k])}.`];
@@ -644,7 +644,7 @@ ${E.lfElement(S) ? `<h2>Elemente</h2><p class="mu">Tippe an, was zerlegt werden 
   }
   // Ein Rift läuft in einem Stück: Der Ausgang steht fest, die Kämpfe werden nacheinander gezeigt
   function riftZeigen() {
-    out = lauf.kaempfe[lauf.i]; const b = !!out.e.boss; V = b ? 'bosskampf' : 'kampf'; spiel = { i: 0, t: 0, v: 1, last: performance.now(), b, rift: 1 }; zeige(); requestAnimationFrame(tick);
+    out = lauf.kaempfe[lauf.i]; const b = !!out.e.boss; V = b ? 'bosskampf' : 'kampf'; spiel = { i: 0, t: 0, v: 1, last: performance.now(), b, rift: 1 }; zeige(); schildBalken(out.sg0 || 0); requestAnimationFrame(tick);
   }
   // Der Schutzschild liegt als heller Streifen über deinem Lebensbalken, daneben steht seine Größe
   // Zeichen im Kampf: was gerade auf dem Gegner liegt und was dir hilft. Dein Element mit Namen, die übrigen nur als Bild.

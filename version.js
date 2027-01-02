@@ -1,1 +1,1 @@
-self.RIFT_VERSION = 'de277e';
+self.RIFT_VERSION = '78cc42';

@@ -402,9 +402,9 @@
     const log = []; log.push = o => { o.sg = schild; o.zu = [F.feuer ? brandBis : -1, F.blutung ? wunde : -1, landet]; /* für die Zeichen im Kampf: Brand bis, Wunde bis, Treffer mit Wirkung */ return Array.prototype.push.call(log, o); }; const M = s.tal.magie, A = s.tal.angriff, U = s.tal.leben, f = passt(e, s);
     const einmal = von.einmal || {}; let hp = von.hp || s.hp, eh = e.hp, t1 = 1 / s.rate * 0.8, t2 = TAKT, shield = platten(e), verl = 0, last = 0, t = 0, nr = 0, schlag = 0, welle = 5, frost = 6, sicher = false, serie = -9, zaeh = U > 5 && !einmal.zaeh;
     const F = s.eff, K0 = s.leg || LNULL; const N = stacheln(s), stich0 = () => N * (K.blutdorn && r() * 100 < krit(s) ? 1 + s.cd / 100 : 1); let rache = 0, borke = 5, zweite = e.kraft === 'heilig', dritte = zweite && e.wut, aureole = K0.aureole, brandBis = -1, wunde = -1, giftig = 0, landet = 0;
-    const K = s.leg || LNULL, W = K ? 1 + K.reisser / 100 : 1, brand = []; let takt = 1, faust = 4, natter = 0, blut = -1, brennt = false, phiole = K && K.phiole, pakt = K && K.pakt, schild = (K ? K.eis : 0) + s.sch, geheilt = 0;
+    const K = s.leg || LNULL, W = K ? 1 + K.reisser / 100 : 1, brand = []; let takt = 1, faust = 4, natter = 0, blut = -1, brennt = false, phiole = K && K.phiole, pakt = K && K.pakt, schild = von.schild == null ? (K ? K.eis : 0) + s.sch : von.schild, geheilt = 0; // im Rift bleibt vom Schild nur, was der letzte Kampf übrig ließ
     if (K && K.winter) { t2 += K.winter; log.push({ t: 0, leg: LEG.winter.k, was: `${LEG.winter.k}: eingefroren`, eh, hp }); }
-    if (schild) log.push({ t: 0, leg: K && K.eis ? LEG.eis.k : ATTR.sch.n, schild, eh, hp });
+    if (schild && von.schild == null) log.push({ t: 0, leg: K && K.eis ? LEG.eis.k : ATTR.sch.n, schild, eh, hp });
     // Artefakte: gesammelter Schaden, Gift statt Treffern, Eisschild, Wiederaufstehen
     let topf = 0, wut = 1, eis = 0, fessel = K && K.fessel && !einmal.fessel; const kelch = [], still = !!(K && (K.vulkanherz || K.pestkelch));
     const entlade = () => { if (topf > 0) { eh -= topf; log.push({ t, leg: LEG.vulkanherz.n, d: topf, gross: 1, eh: Math.max(0, eh), hp }); topf = 0; } };
@@ -420,7 +420,7 @@
       if (dritte && !zweite && eh > 0 && eh < e.hp / 4) { dritte = false; eh += e.hp * 0.15; log.push({ t, was: 'Er heilt sich', eh, hp: Math.max(0, hp) }); }
       if (zweite && eh > 0 && eh < e.hp / 2) { zweite = false; eh += e.hp * stark(); log.push({ t, was: 'Er heilt sich', eh, hp: Math.max(0, hp) }); }
     };
-    const max = von.max || (e.boss ? zeit(e, s) : 60), ende = o => ({ t, log, hp: Math.max(0, hp), rest: Math.max(0, eh) / e.hp, verl: verl / s.hp, f, ...o });
+    const max = von.max || (e.boss ? zeit(e, s) : 60), ende = o => ({ t, log, hp: Math.max(0, hp), schild: Math.max(0, schild), rest: Math.max(0, eh) / e.hp, verl: verl / s.hp, f, ...o });
     for (;;) {
       if (e.kraft === 'wasser' && t1 > frost) { t1 = Math.max(t1, frost + 1); log.push({ t: frost, was: 'Du bist eingefroren', eh: Math.max(0, eh), hp }); frost += stark(); }
       const tick = takt < Math.min(t1, t2), me = t1 <= t2; t = tick ? takt : me ? t1 : t2;
@@ -458,7 +458,7 @@
           d = (d + ex * f) * ziel(); brennt = true; natter += K.natter; if (crit) { blut = t + 3; brand.push(t + 4); if (brand.length > 3) brand.shift(); }
         }
         let blitz = 0; if (d) { giftig += F.gift; brandBis = t + EFFDAUER; if (crit) wunde = t + EFFDAUER; if (++landet % 3 === 0 && F.blitz) { blitz = d * F.blitz; d += blitz; } }
-        const heil = Math.min(s.hp - hp, d * heilt(s) * mehr()), dorn = dornen(e); verl += dorn; tut(d); hp += heil - dorn; if (F.heilig && d > 0 && schild < s.barriere) schild = Math.min(s.barriere, schild + d * F.heilig);
+        const echt = Math.min(d, Math.max(0, eh)), heil = Math.min(s.hp - hp, echt * heilt(s) * mehr()), dorn = dornen(e); verl += dorn; tut(d); hp += heil - dorn; if (F.heilig && echt > 0 && schild < s.barriere) schild = Math.min(s.barriere, schild + echt * F.heilig); // der letzte Schlag heilt nur so viel, wie der Gegner noch hatte
         log.push({ t, me: 1, d: d - blitz, blitz: still ? 0 : blitz, ruf, still, heil, dorn, crit, block: !d, aus, platten: shield, platte, falsch: f < 1, eh: Math.max(0, eh), hp: Math.max(0, hp) }); danach();
       } else {
         t2 += (e.kraft === 'blutung' && eh < e.hp * stark() ? TAKT / 2 : TAKT) / (1 - K.frost / 100) / (1 - F.wasser); schlag++;
@@ -707,10 +707,10 @@
     return { id: 'rift', n: pick(r, INSEL[P.el].feinde), L, t, hp: 95 * k * 1.25 * RB.mhp * (t === 'tor' ? 1.5 : 1), dps: 7.5 * k * 1.05 * RB.mdps * (t === 'tor' ? 0.5 : 1) };
   }
   function riftKampf(S, r) { // ein ganzer Lauf, ohne Folgen
-    const R = riftStand(S), alt = RIFTL; RIFTL = riftL(R.stufe); const s0 = stats(S), kaempfe = [], einmal = {}; let hp = null, rest = RIFT.zeit + (S.tal.leben > 4 ? 3 : 0), win = false;
+    const R = riftStand(S), alt = RIFTL; RIFTL = riftL(R.stufe); const s0 = stats(S), kaempfe = [], einmal = {}; let hp = null, schild = null, rest = RIFT.zeit + (S.tal.leben > 4 ? 3 : 0), win = false;
     for (let i = 0; i <= RIFT.kaempfe; i++) {
-      const e = i < RIFT.kaempfe ? riftGegner(S, r) : riftBoss(S), s = fuer(s0, e), hp0 = Math.min(hp || s.hp, s.hp), k = fight(s, e, r, { hp: hp0, max: rest, einmal });
-      kaempfe.push({ e, s, k, id: 'rift', hp0, uhr: rest, neu: [] }); hp = k.hp; rest -= k.t; if (!k.win) break; win = i === RIFT.kaempfe;
+      const e = i < RIFT.kaempfe ? riftGegner(S, r) : riftBoss(S), s = fuer(s0, e), hp0 = hp == null ? s.hp : Math.max(1, Math.min(hp, s.hp)), sg0 = schild, k = fight(s, e, r, { hp: hp0, schild, max: rest, einmal });
+      kaempfe.push({ e, s, k, id: 'rift', hp0, sg0, uhr: rest, neu: [] }); hp = k.hp; schild = k.schild; rest -= k.t; if (!k.win) break; win = i === RIFT.kaempfe;
     }
     RIFTL = alt; return { kaempfe, win, rest: Math.max(0, rest), stufe: R.stufe, el: R.portale[R.wahl].el };
   }
